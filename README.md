@@ -9,6 +9,11 @@ Cloudflare Worker + D1，QQ 回调 Webhook 常驻；Gemini 官方 function calli
 - 语音：Fish Audio，经反代 `https://fish.example.com` 调用（示例域名；key 存 Worker secret）
 - 邮件：可配置 QQ 邮箱，SMTP 587 + STARTTLS（`cloudflare:sockets`）
 
+## 文档
+
+- [部署指南](docs/deploy.md) — 从零部署 Cloudflare Worker + D1、QQ 开放平台配置、变量说明、同步指令面板、排查表
+- [使用文档](docs/usage.md) — 她会用哪些工具、斜杠指令、人设情绪、记忆上下文、限流、模型路由与隐私
+
 ## 功能
 
 - **群聊 + 私聊**：群里响应 @ 她的消息；非 @ 消息按 `GROUP_CHIME_RATE`（默认 0.2，0–7 点减半，只接长度 ≥4 的非垃圾文本，每群 5 分钟最多 3 次）偶尔插一句；私聊所有人开放
