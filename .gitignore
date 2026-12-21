@@ -1,0 +1,15 @@
+# 复制为 .env 再填值；真值永远不进 git
+.env
+.dev.vars
+node_modules/
+
+# 运行数据与日志
+data/
+logs/
+*.log
+*.db
+*.db-shm
+*.db-wal
+
+# 构建产物
+dist/

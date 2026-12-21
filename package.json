@@ -1,0 +1,17 @@
+{
+  "name": "nocturne",
+  "version": "0.1.0",
+  "description": "Nocturne —— QQ 官方机器人 Vesper（Cloudflare Worker + Webhook，Gemini function calling）",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check src/index.mjs && node --check src/fish-proxy.mjs && node --check src/lib/brain.mjs && node --check src/lib/qq.mjs && node --check src/lib/gemini.mjs && node --check src/lib/store.mjs && node --check src/lib/persona.mjs && node --check src/lib/email.mjs && node --check src/lib/tts.mjs",
+    "build": "node scripts/build.mjs src/index.mjs dist/worker.mjs && node scripts/build.mjs src/fish-proxy.mjs dist/fish-proxy.mjs",
+    "deploy": "node scripts/deploy.mjs all",
+    "deploy:secrets": "node scripts/deploy.mjs secrets"
+  }
+}

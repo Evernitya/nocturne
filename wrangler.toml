@@ -1,0 +1,11 @@
+name = "nocturne"
+main = "src/index.mjs"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nocturne"
+database_id = "YOUR_D1_DATABASE_ID"
+
+[triggers]
+crons = ["* * * * *"]
