@@ -14,7 +14,7 @@ export async function addMessage(env, { chatKey, role, name = '', authorId = '',
 
 export async function recentMessages(env, chatKey, limit = 24) {
   const { results } = await env.DB.prepare(
-    'SELECT * FROM (SELECT id, role, name, author_id, content, created_at FROM messages WHERE chat_key = ? ORDER BY id DESC LIMIT ?) ORDER BY id ASC',
+    'SELECT * FROM (SELECT id, role, name, author_id, content, msg_id, created_at FROM messages WHERE chat_key = ? ORDER BY id DESC LIMIT ?) ORDER BY id ASC',
   )
     .bind(chatKey, limit)
     .all();

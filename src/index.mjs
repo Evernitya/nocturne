@@ -3,7 +3,7 @@
 import * as store from './lib/store.mjs';
 import { processPendingJobs, runJobById } from './lib/brain.mjs';
 import { verifyWebhook, signPlainToken } from './lib/qq.mjs';
-import { stripMention, truncStr, extractMsgIdx, isJunk } from './lib/text.mjs';
+import { stripMention, normalizeQQContent, truncStr, extractMsgIdx, isJunk } from './lib/text.mjs';
 import { sendMail } from './lib/email.mjs';
 import { webSearch, fetchPage } from './lib/search.mjs';
 import { shouldChime } from './lib/heuristics.mjs';
@@ -58,68 +58,118 @@ async function handleWebhook(request, env, ctx) {
     authorId = target;
     name = d.author?.username || d.author?.nickname || '';
   } else {
-    await store.log(env, 'info', 'event-ignored', String(t || '(no type)').slice(0, 60));
+    await store.log(env, 'info', 'event-ignored', `${String(t || '(no type)').slice(0, 60)} ${truncStr(JSON.stringify(d || {}), 240)}`);
     return Response.json({ ok: true, ignored: t || null });
   }
   if (!target || !d.id) return Response.json({ ok: true, ignored: 'empty' });
 
-  // 事件去重（QQ 可能重试）
-  const seen = await env.DB.prepare(
-    'INSERT OR IGNORE INTO seen_events (id, created_at) VALUES (?, ?)',
-  )
-    .bind(String(d.id), Math.floor(Date.now() / 1000))
-    .run();
-  if ((seen.meta?.changes || 0) === 0) return Response.json({ ok: true, dup: true });
-
   const attachments = Array.isArray(d.attachments) ? d.attachments : [];
-  let text = stripMention(d.content || '');
+  let text = normalizeQQContent(stripMention(d.content || ''));
   if (!text && attachments.length) text = '（发了图片）';
   if (!text) return Response.json({ ok: true, ignored: 'empty text' });
 
   const chatKey = kind === 'group' ? `group:${target}` : `c2c:${authorId}`;
+  const nameSafe = truncStr(name || '', 40);
   let isChime = false;
+  let chimeReason = '';
   if (chimeCandidate) {
     const hour = new Date(Date.now() + 8 * 3600_000).getUTCHours();
     let rate = Number(env.GROUP_CHIME_RATE ?? 0.2);
     if (hour < 7) rate *= 0.5;
-    if (t !== 'GROUP_MESSAGE_CREATE' || text.length < 4 || isJunk(text) || text.startsWith('/') || !shouldChime(rate)) {
-      return Response.json({ ok: true, ignored: 'chime-skip' });
-    }
-    isChime = true;
+    const meaningful = text.replace(/\[表情\]/g, '').replace(/（发了图片）/g, '').trim();
+    if (t !== 'GROUP_MESSAGE_CREATE') chimeReason = 'wrong-type';
+    else if (meaningful.length < 2) chimeReason = 'too-short';
+    else if (isJunk(text)) chimeReason = 'junk';
+    else if (text.startsWith('/')) chimeReason = 'command';
+    else if (!shouldChime(rate)) chimeReason = 'probability';
+    else isChime = true;
   }
-  if (kind === 'group') {
-    await store.log(env, 'info', 'group-event', `t=${t} at=${!chimeCandidate} chime=${isChime} c=${truncStr(rawContent, 80)} mentions=${JSON.stringify(d.mentions || []).slice(0, 60)}`);
-    await store.log(env, 'info', 'group-in', `${target.slice(0, 12)} author=${authorId.slice(-8)} len=${text.length} att=${attachments.length}${isChime ? ' chime=1' : ''}`);
+
+  // 事件去重（QQ 可能重试）
+  const nowS = Math.floor(Date.now() / 1000);
+  let seen;
+  try {
+    seen = await env.DB.prepare('INSERT OR IGNORE INTO seen_events (id, created_at) VALUES (?, ?)')
+      .bind(String(d.id), nowS)
+      .run();
+  } catch (e) {
+    await store.log(env, 'error', 'webhook', truncStr(e?.message || String(e), 200));
+    return Response.json({ ok: false }, { status: 500 });
   }
-  const nameSafe = truncStr(name || '', 40);
+  if ((seen.meta?.changes || 0) === 0) return Response.json({ ok: true, dup: true });
+
+  // 用一次 D1 batch 写完：成员画像 + 消息 + 任务 + 日志，避免串行写太慢被 QQ 判超时
+  const stmts = [];
   if (!text.startsWith('/')) {
-    await store.touchProfile(env, chatKey, authorId, nameSafe);
-    await store.addMessage(env, {
-      chatKey,
-      role: 'user',
-      name: nameSafe,
-      authorId,
-      content: truncStr(text, 2000),
-    });
+    stmts.push(
+      env.DB.prepare(
+        `INSERT INTO profiles (chat_key, author_id, name, count, last_seen, summary, updated_at)
+         VALUES (?, ?, ?, 1, ?, '', ?)
+         ON CONFLICT(chat_key, author_id) DO UPDATE SET
+           name = CASE WHEN excluded.name != '' THEN excluded.name ELSE profiles.name END,
+           count = count + 1, last_seen = excluded.last_seen, updated_at = excluded.updated_at`,
+      ).bind(chatKey, authorId, nameSafe, nowS, nowS),
+    );
+    stmts.push(
+      env.DB.prepare('INSERT INTO messages (chat_key, role, name, author_id, content, msg_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .bind(chatKey, 'user', nameSafe, authorId, truncStr(text, 2000), String(d.id), nowS),
+    );
   }
 
-  const jobId = await store.enqueueJob(env, 'reply', {
-    chatKey,
-    kind,
-    target,
-    msgId: String(d.id),
-    authorId,
-    name: nameSafe,
-    text: truncStr(text, 2000),
-    attachments,
-    quoteIdx: extractMsgIdx(d.message_scene),
-    ...(isChime ? { chime: true } : {}),
-  });
+  let jobIndex = -1;
+  if (chimeReason) {
+    stmts.push(
+      env.DB.prepare('INSERT INTO logs (level, event, detail, created_at) VALUES (?, ?, ?, ?)')
+        .bind('info', 'chime-skip', `${target.slice(0, 12)} reason=${chimeReason}`, nowS),
+    );
+  } else {
+    const payload = JSON.stringify({
+      chatKey,
+      kind,
+      target,
+      msgId: String(d.id),
+      authorId,
+      name: nameSafe,
+      text: truncStr(text, 2000),
+      attachments,
+      quoteIdx: extractMsgIdx(d.message_scene),
+      ...(isChime ? { chime: true } : {}),
+    });
+    jobIndex = stmts.length;
+    stmts.push(
+      env.DB.prepare(
+        'INSERT INTO jobs (kind, payload, status, attempts, run_after, created_at, updated_at) VALUES (?, ?, ?, 0, ?, ?, ?)',
+      ).bind('reply', payload, 'pending', nowS, nowS, nowS),
+    );
+    if (kind === 'group') {
+      stmts.push(
+        env.DB.prepare('INSERT INTO logs (level, event, detail, created_at) VALUES (?, ?, ?, ?)')
+          .bind('info', 'group-event', `t=${t} at=${!chimeCandidate} chime=${isChime} c=${truncStr(rawContent, 80)} mentions=${JSON.stringify(d.mentions || []).slice(0, 60)}`, nowS),
+      );
+      stmts.push(
+        env.DB.prepare('INSERT INTO logs (level, event, detail, created_at) VALUES (?, ?, ?, ?)')
+          .bind('info', 'group-in', `${target.slice(0, 12)} author=${authorId.slice(-8)} len=${text.length} att=${attachments.length}${isChime ? ' chime=1' : ''}`, nowS),
+      );
+    }
+  }
 
-  ctx.waitUntil(
-    runJobById(env, jobId).catch((e) => store.log(env, 'error', 'job-run', truncStr(e?.message || String(e), 200))),
-  );
+  let batchRes;
+  try {
+    batchRes = await env.DB.batch(stmts);
+  } catch (e) {
+    // 写入失败：撤销去重标记，让 QQ 重试能重新处理
+    await env.DB.prepare('DELETE FROM seen_events WHERE id = ?').bind(String(d.id)).run().catch(() => {});
+    await store.log(env, 'error', 'webhook', truncStr(e?.message || String(e), 200));
+    return Response.json({ ok: false }, { status: 500 });
+  }
+  if (jobIndex < 0) return Response.json({ ok: true, ignored: 'chime-skip' });
 
+  const jobId = batchRes[jobIndex]?.meta?.last_row_id;
+  if (jobId) {
+    ctx.waitUntil(
+      runJobById(env, jobId).catch((e) => store.log(env, 'error', 'job-run', truncStr(e?.message || String(e), 200))),
+    );
+  }
   return Response.json({ ok: true });
 }
 

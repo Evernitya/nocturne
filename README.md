@@ -1,135 +1,193 @@
-# Nocturne
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/banner-light.svg">
+    <img src="docs/assets/banner-light.svg" alt="Nocturne — 薇丝珀 Vesper" width="100%">
+  </picture>
+</p>
 
-**薇丝珀（Vesper）** —— QQ 官方机器人，像真实群友一样聊天。
-Cloudflare Worker + D1，QQ 回调 Webhook 常驻；Gemini 官方 function calling 驱动工具。
+<p align="center">
+  <strong>像真实群友一样说话的 QQ 官方机器人</strong><br>
+  Cloudflare Workers + D1 · Gemini Function Calling · 零 npm 依赖
+</p>
 
-- Webhook 地址：`https://nocturne.example.com/webhook`（示例域名，部署时换成自己的）
-- 主聊：`gemini-4-helium`（`thinkingLevel: low`），失败自动回落 `gemini-3.5-flash-lite`
-- 轻任务（分类 / 学习 / 情绪）：`gemini-3.5-flash-lite`，经自建中转 `gemini.example.com`
-- 语音：Fish Audio，经反代 `https://fish.example.com` 调用（示例域名；key 存 Worker secret）
-- 邮件：可配置 QQ 邮箱，SMTP 587 + STARTTLS（`cloudflare:sockets`）
+<p align="center">
+  <a href="https://github.com/YuNekoMax/nocturne/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-141413?style=flat-square" alt="license"></a>
+  <a href="https://workers.cloudflare.com/"><img src="https://img.shields.io/badge/Cloudflare-Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare Workers"></a>
+  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-24+-5FA04E?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 24+"></a>
+  <a href="https://q.qq.com/"><img src="https://img.shields.io/badge/QQ-官方机器人-12B7F5?style=flat-square" alt="QQ Official Bot"></a>
+  <a href="https://ai.google.dev/"><img src="https://img.shields.io/badge/Gemini-Function%20Calling-8E75B2?style=flat-square" alt="Gemini"></a>
+  <img src="https://img.shields.io/badge/dependencies-0-141413?style=flat-square" alt="zero dependencies">
+</p>
 
-## 文档
+<p align="center">
+  <a href="docs/deploy.md">部署指南</a> ·
+  <a href="docs/usage.md">使用文档</a> ·
+  <a href="docs/requirements.md">需求对照</a> ·
+  <a href="#架构">架构</a> ·
+  <a href="#指令">指令</a>
+</p>
 
-- [部署指南](docs/deploy.md) — 从零部署 Cloudflare Worker + D1、QQ 开放平台配置、变量说明、同步指令面板、排查表
-- [使用文档](docs/usage.md) — 她会用哪些工具、斜杠指令、人设情绪、记忆上下文、限流、模型路由与隐私
+---
 
-## 功能
+**Nocturne（夜曲）** 是给 QQ 官方机器人 **薇丝珀（Vesper）** 写的聊天内核：会短句连发、有脾气和心情，能看表情包、发表情、发语音、发邮件、查天气热榜、联网搜索，还会在群里认人、记人、偶尔插话。
 
-- **群聊 + 私聊**：群里响应 @ 她的消息；非 @ 消息按 `GROUP_CHIME_RATE`（默认 0.2，0–7 点减半，只接长度 ≥4 的非垃圾文本，每群 5 分钟最多 3 次）偶尔插一句；私聊所有人开放
-- **成员画像**：每次发言更新 `profiles`（昵称/发言数/最近出现），学习任务补充一句画像摘要，注入提示词供 @ 和称呼参考
-- **失败通知**：回复/任务连续失败时给 `OWNER_OPENIDS` 发一条提醒
-- **人设与情绪**：活泼、不老实、带一点高冷，普通群友定位；心情状态机（平静/开心/难过/委屈/生气…），情绪会影响语气，也会影响发语音
-- **语气自主学习**：后台轻模型从对话里提取口头禅、句式、语气词、梗、黑话、称呼，分群/分人入库；必须命中真人原句，过滤广告/刷屏/泛泛问候；同时提取长期记忆、成员画像和滚动对话摘要（`summaries`）；学习任务自动合并、记忆按相关性注入（最多 50 条淘汰）
-- **上下文**：默认最近 60 条（`CONTEXT_LIMIT`）+ 滚动摘要 + 最近 2 天小记 + 相关记忆 + 成员画像
-- **她的小记**：cron 每天 8–23 点首次运行时用 lite 写一两句当天随想存 `diary`，自动注入上下文
-- **看懂图片**：消息附图转 inline_data 交给 Gemini 多模态
-- **Markdown**：群聊优先 `msg_type=2` markdown 发送，失败自动回退纯文本（`ENABLE_MARKDOWN=0` 可全局关闭）
-- **官方 function calling 工具**（`tools/functionDeclarations`，不用自定义文本指令）：
-  - `web_search{query,count?}`：联网搜索，DeepSeek Search 为主（¥5/1000 次成功请求，实测 ~0.5s），失败/无结果回落维基百科
-  - `web_fetch{url}`：抓取网页正文（SSRF 校验、手动跟随重定向、去脚本，最多约 3200 字）
-  - `send_voice{text}`：Fish Audio 合成语音 → QQ 富媒体发送；被要求时 80% 概率开放，情绪强烈时开放
-  - `send_email{to,subject,body,html?}`：模型决定收件人；可传内联 CSS 的 HTML 正文美化邮件（自动剥 script/iframe/事件属性，纯文本 body 兜底）；兜底校验地址格式、不给自己发、拦截疑似广告、每日上限 10 封、同地址 10 分钟 1 封
-  - `mention_user{openid}`：群里 @ 成员（openid 必须在认识的成员列表里）
-  - `read_logs{limit}`：读取自己最近的脱敏运行日志
-  - `save_memory{content}` / `forget_memory{keyword}` / `recall_memory{query}`：主动记忆、忘掉、翻记忆
-  - `who_is{query}`：查成员画像；`read_diary{days?}`：看自己最近的小记
-  - `get_weather{city}`：Open-Meteo 天气（当前 + 3 天）；`get_hotlist{source}`：微博/百度/B站热榜
-  - `send_image{url}`：发图片（域名白名单 `isAllowedImageHost`，可用 `IMAGE_ALLOW_HOSTS` 追加）
-- **指令**：`/help`、`/clear`（原 /reset，群里限管理员）、`/ping`、`/whoami`、`/stats`、`/logs`（后两个管理员）；斜杠指令不进聊天上下文；已同步到 QQ 指令面板（群/单聊，`scripts/sync-panels.mjs`）
-- **限流**：每人 30 秒 6 条、每会话 1 分钟 20 条；搜索 10 次/分钟、语音 3 条/分钟、群插话 3 次/5 分钟；超出静默跳过（记 `rate-limited` 日志）
-- **回复方式**：群聊随机 直接回 / 引用回（`message_reference` + REFIDX）/ @回（`<qqbot-at-user>`，Markdown）；私聊随机 直接 / 引用
-- **语音**：Fish Audio 输出 mp3 → QQ 富媒体 JSON 上传（`file_type:3` + `file_name` + `file_data` base64）→ `msg_type:7` 发送
+整套东西跑在 Cloudflare Workers + D1 上，**不需要自建服务器**；所有工具调用都走 Gemini 官方 `functionDeclarations`，没有自造文本指令。
+
+<p align="center">
+  <img src="docs/assets/preview.svg" alt="Nocturne 聊天与处理流程示意" width="100%">
+</p>
+
+## ✨ 特性
+
+| | |
+| --- | --- |
+| 💬 **像人说话** | 短句、口语、默认不写句号；想多说就换行拆成多条单独发；禁止小说腔/客服腔/「作为 AI」 |
+| 🎭 **自己的脾气** | 活泼、不老实、一点高冷；每会话心情状态机（平静/开心/难过/委屈/生气…），会影响语气和要不要发语音 |
+| 📚 **会看场合** | 群里多人聊天会标清 `[名字]`，只回复「正在发消息的人」；并发消息不会接错人；回复方式随机直接 / 引用 / @ |
+| 👀 **能读懂图** | 图片附件转 `inline_data` 交给多模态模型 |
+| 🗣️ **能发语音** | Fish Audio 合成 mp3 → QQ 富媒体 JSON 上传 → `msg_type:7` |
+| ✉️ **能发邮件** | QQ 邮箱 SMTP 587 STARTTLS；支持 HTML 内联排版，自动剥 script/事件属性，地址校验、每日上限、防重 |
+| 🧠 **会记人记事** | 滚动对话摘要、长期记忆（按相关性注入）、成员画像、每天一篇小记；后台轻模型从真人原句学习口头禅/句式/梗，自动过滤垃圾信息 |
+| 🔧 **工具齐全** | 14 个官方 function calling 工具：搜索、网页抓取、天气、热榜、语音、邮件、发图、记忆、画像、小记、日志… |
+| ⚡ **快且省** | 普通短聊走 `gemini-3.5-flash-lite`（~1s），复杂/情绪/长消息才升 `gemini-4-helium`；429/503 自动冷却并回落 |
+| 🛡️ **有兜底** | Ed25519 验签、事件去重、任务队列 + 每分钟 cron 补跑、D1 原子 batch、限流、日志脱敏、SSRF 防护、图片域名白名单 |
+
+## 🧰 工具一览
+
+全部通过 Gemini 官方 Function Calling 调用，正常聊天描述需求即可，不是斜杠命令。
+
+| 工具 | 作用 |
+| --- | --- |
+| `web_search` | DeepSeek Search 为主、维基百科兜底；10 分钟缓存 |
+| `web_fetch` | 抓取网页正文（SSRF 校验、重定向检查、去脚本） |
+| `get_weather` | Open-Meteo 天气，当前 + 未来 3 天，免 key |
+| `get_hotlist` | 微博 / 百度 / B 站热榜 |
+| `send_voice` | Fish Audio 语音；被要求时 80% 概率发，情绪强烈时也会发 |
+| `send_email` | 收件人由模型决定，支持 HTML 美化；带地址校验/广告拦截/每日上限 |
+| `send_image` | 发图片（域名白名单，可配置 `IMAGE_ALLOW_HOSTS`） |
+| `mention_user` | 群里 @ 成员（`<qqbot-at-user>`，Markdown 必需） |
+| `save_memory` / `forget_memory` / `recall_memory` | 主动记住、忘掉、翻旧记忆 |
+| `who_is` | 查群成员画像 |
+| `read_diary` | 看自己最近的小记 |
+| `read_logs` | 查看自己脱敏后的运行日志 |
+
+## 指令
+
+输入 `/` 会弹出 QQ 指令面板（通过 `scripts/sync-panels.mjs` 同步到开放平台）：
+
+| 指令 | 作用 | 权限 |
+| --- | --- | --- |
+| `/help` | 指令说明 | 所有人 |
+| `/clear` | 清空当前会话消息和记忆 | 私聊任何人 · 群里管理员 |
+| `/compact` | 把旧消息压缩成滚动摘要并删除旧消息 | 私聊任何人 · 群里管理员 |
+| `/summary` | 查看当前滚动摘要 | 私聊任何人 · 群里管理员 |
+| `/context` | 查看消息/摘要/记忆/画像/语气/心情概况 | 私聊任何人 · 群里管理员 |
+| `/clearmood` | 重置当前会话心情为平静 | 私聊任何人 · 群里管理员 |
+| `/ping` | 看她还在不在 | 所有人 |
+| `/whoami` | 查看自己的 openid | 所有人 |
+| `/stats` | 今日统计（回复/搜索/语音/邮件/限流/失败…） | 管理员 |
+| `/logs` | 最近 15 条脱敏日志（Markdown 代码块） | 管理员 |
 
 ## 架构
 
-```
-QQ 开放平台 ──webhook(Ed25519)──> nocturne Worker
-                                     ├─ D1 nocturne（消息/记忆/风格/心情/任务/日志/邮件账本）
-                                     ├─ waitUntil 立即处理 reply 任务
-                                     ├─ cron 每分钟：补跑积压任务 + 清理旧数据
-                                     ├─ gemini.example.com（helio / lite）
-                                     ├─ fish.example.com → api.fish.audio（key 在 fish-proxy secret）
-                                     └─ smtp.qq.com:587 STARTTLS
-```
-
-## 目录
-
-```
-nocturne/
-├── README.md
-├── wrangler.toml / wrangler-fish.toml   # 配置参考（实际部署走 scripts/deploy.mjs）
-├── schema.sql                           # D1 表结构
-├── package.json / .env.example / .gitignore
-├── src/
-│   ├── index.mjs                        # Worker 入口：webhook / health / debug / cron
-│   ├── fish-proxy.mjs                   # fish.example.com 反代
-│   └── lib/
-│       ├── brain.mjs                    # 分类、function calling 循环、学习、情绪、队列
-│       ├── gemini.mjs                   # 中转调用 + 多模态 + JSON 解析
-│       ├── persona.mjs                  # 人设、提示词、工具声明
-│       ├── qq.mjs                       # token / REST / 富媒体 / 验签
-│       ├── store.mjs                    # D1 访问
-│       ├── email.mjs                    # SMTP over cloudflare:sockets
-│       ├── tts.mjs                      # Fish Audio + QQ 语音上传
-│       ├── directives.mjs               # @ 渲染
-│       └── text.mjs                     # 文本清洗 / 垃圾判定 / 脱敏
-├── scripts/
-│   ├── build.mjs                        # 零依赖 ESM 打包成单文件 Worker
-│   └── deploy.mjs                       # 走 Cloudflare MCP 部署 / 更新 secret
-├── tests/                               # node --test
-├── dist/                                # 构建产物（git 忽略）
-└── docs/requirements.md
+```mermaid
+flowchart LR
+    QQ["QQ 开放平台"] -->|"Webhook · Ed25519 验签"| W["nocturne Worker"]
+    W -->|"一次 D1 batch"| D1[("D1 · nocturne")]
+    W -->|"waitUntil 立即处理"| R["Reply Job"]
+    W -.->|"cron 每分钟 · 补跑/清理/小记"| J["Job Queue"]
+    R --> H{"路由"}
+    H -->|"短聊"| L["gemini-3.5-flash-lite"]
+    H -->|"复杂 / 情绪 / 图片"| M["gemini-4-helium"]
+    L --> T["Function Calling"]
+    M --> T
+    T --> S["搜索 / 天气 / 热榜"]
+    T --> V["fish-proxy → Fish Audio"]
+    T --> E["SMTP 587 STARTTLS"]
+    T --> Q["QQ REST / 富媒体"]
+    R -.->|"3s 后"| LE["Learn Job<br/>语气 / 记忆 / 画像 / 摘要"]
 ```
 
-## 配置（Worker secret / vars）
+- **入口**：`src/index.mjs` 负责验签、事件去重、一次 `D1 batch` 落库（画像 + 消息 + 任务 + 日志）并 `waitUntil` 立即跑任务
+- **回复**：`src/lib/brain.mjs` 选模型 → 官方 function calling 多轮循环 → 三种回复方式随机发送
+- **学习**：后台轻模型只从真人原句提取语气、记忆、画像；滚动摘要每 8 条真人消息合并一次
+- **存储**：`messages` `memories` `style_items` `moods` `profiles` `summaries` `diary` `jobs` `logs` `mail_log` `msg_seqs` `seen_events` `rate_limits` `misc`
 
-在 `.env` 里填值后跑 `node scripts/deploy.mjs secrets` 更新：
-
-| 变量 | 说明 |
-| --- | --- |
-| `QQ_APPID` / `QQ_SECRET` | 新官方机器人凭据；`QQ_SEED` 可选（后台另有机器人密钥时用于验签） |
-| `RELAY_TOKEN` | gemini 中转自用 token |
-| `FISH_PROXY_TOKEN` | nocturne → fish-proxy 的内部 token（已生成） |
-| `FISH_KEY` | Fish Audio API key（只进 fish-proxy） |
-| `FISH_VOICE_ID` | Fish Audio 音色 reference_id |
-| `DEEPSEEK_API_KEY` | DeepSeek Search API key |
-| `SMTP_USER` / `SMTP_PASS` / `SMTP_FROM_NAME` | 发件邮箱与 SMTP 授权码 |
-| `OWNER_OPENIDS` | 管理员 openid（逗号分隔）；可先给机器人发 `/whoami` 查自己的 |
-| `MAIN_MODEL` / `LIGHT_MODEL` / `MAIN_THINKING_LEVEL` | 默认 helium / lite / low |
-| `MAIL_DAILY_LIMIT` | 每日邮件上限，默认 10 |
-
-## 部署
+## 快速开始
 
 ```bash
-npm run check
-npm test
-node scripts/deploy.mjs build
-node scripts/deploy.mjs all       # fish-proxy + nocturne（含域名、cron）
-node scripts/deploy.mjs nocturne  # 只更新主 Worker（先 build）
+# 1. 建 D1 并建表
+wrangler d1 create nocturne
+wrangler d1 execute nocturne --remote --file=schema.sql
+
+# 2. 填 wrangler.toml 的 database_id，配置 secret（详见部署指南）
+wrangler secret put QQ_APPID
+wrangler secret put QQ_SECRET
+wrangler secret put RELAY_TOKEN
+# ...
+
+# 3. 部署
+wrangler deploy
+
+# 4. 同步 QQ 指令面板（需要 .env 里有 QQ_APPID / QQ_SECRET）
+node scripts/sync-panels.mjs
 ```
 
-部署脚本需要环境变量 `CF_ACCOUNT_ID`、`CF_ZONE_ID`、`CF_D1_ID`、`CF_MCP_TOKEN`（Cloudflare MCP OAuth token），以及可选的 `BOT_HOST`、`FISH_HOST`。
+详细步骤（QQ 开放平台回调、事件订阅、Fish 语音反代、SMTP、变量表、排查表）见 **[部署指南](docs/deploy.md)**。
 
-QQ 开放平台后台：
-1. 新建机器人，拿 AppID / AppSecret（若另有「机器人密钥」hex，填 `QQ_SEED`）
-2. 回调地址填 `https://nocturne.example.com/webhook`
-3. 订阅事件：`GROUP_AT_MESSAGE_CREATE`、`C2C_MESSAGE_CREATE`
+## 目录结构
 
-## 运维
+```text
+nocturne/
+├── README.md
+├── LICENSE
+├── wrangler.toml / wrangler-fish.toml   # Worker 配置（含 D1 绑定与每分钟 cron）
+├── schema.sql                           # D1 表结构
+├── package.json / .env.example / .gitignore
+├── docs/
+│   ├── deploy.md                        # 部署指南
+│   ├── usage.md                         # 使用文档
+│   ├── requirements.md                  # 需求与实现对照
+│   └── assets/                          # README 横幅与示意图
+├── src/
+│   ├── index.mjs                        # Worker 入口：webhook / health / debug / cron
+│   ├── fish-proxy.mjs                   # Fish Audio 反代 Worker
+│   └── lib/
+│       ├── brain.mjs                    # 路由、function calling 循环、学习、情绪、队列
+│       ├── persona.mjs                  # 人设、提示词、工具声明
+│       ├── heuristics.mjs               # 场景启发式 & 轻重模型路由
+│       ├── gemini.mjs                   # Gemini 调用 + 多模态 + JSON 解析
+│       ├── qq.mjs                       # token / REST / 富媒体 / 验签
+│       ├── store.mjs                    # D1 访问
+│       ├── search.mjs                   # DeepSeek Search / 维基 / 网页抓取
+│       ├── external.mjs                 # 天气 / 热榜
+│       ├── email.mjs                    # SMTP over cloudflare:sockets
+│       ├── tts.mjs                      # Fish Audio + QQ 语音上传
+│       ├── life.mjs                     # 每日小记
+│       ├── commands.mjs                 # 指令元数据
+│       ├── directives.mjs / text.mjs    # 文本清洗 / 表情归一化 / 脱敏
+├── scripts/
+│   ├── build.mjs                        # 零依赖 ESM 打包成单文件 Worker
+│   ├── deploy.mjs                       # Cloudflare MCP 部署 / 更新 secret
+│   └── sync-panels.mjs                  # 同步 QQ 指令面板
+├── tests/                               # node --test（27 项）
+```
 
-- 健康检查：`GET /health`
-- 邮件连通测试：`POST /debug/mail`，header `x-internal-token: <RELAY_TOKEN>`，body `{to,subject,body,html?}`
-- 搜索/抓取/延迟自检：`GET /debug/search?q=...`、`GET /debug/fetch?url=...`、`GET /debug/timing`（同 header）
-- 日志与聊天记录都在 D1，可在 SQL 里查 `logs`、`jobs`、`messages`
+## 本地测试
 
-## 尚未验证 / 已知限制
+```bash
+npm run check   # 语法检查
+npm test        # node --test，零依赖
+```
 
-- 官方机器人在群里只能看到 @ 她的消息，戳一戳官方 API 不支持
-- QQ 语音文件格式与上传字段（`msg_type=7` + `file_info`）待真实凭据到位后实测
-- 群里 @ 人的标签语法暂按 `<@openid>` 发送，待实测
-- 群聊 markdown 接口返回失败会自动回退纯文本
+## 已知限制
+
+- QQ 官方机器人在群里默认只能收到 **@ 她** 的消息；想让她看到全部群消息并按概率插话，需要群主在群设置里开启接收全部消息权限。
+- 原生 Markdown 权限未开时，`@` 外的富排版会回退为纯文本。
+- 官方接口不支持「戳一戳」；主动消息受平台限制。
+- 免费 Gemini 额度下 `gemini-4-helium` 容易 429，默认 `MODEL_MODE=auto` 会自动回落 `gemini-3.5-flash-lite`。
 
 ## License
 
-MIT © 2026 YuNekoMax
+[MIT](LICENSE) © 2026 YuNekoMax

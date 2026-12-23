@@ -92,7 +92,11 @@ function mergeContents(rows, imagesParts = [], fallbackText = '') {
   for (const row of rows) {
     const role = row.role === 'model' ? 'model' : 'user';
     if (role === 'user' && String(row.content || '').startsWith('/')) continue;
-    const text = role === 'user' && row.name ? `${row.name}：${row.content}` : row.content;
+    let text = role === 'user' && row.name ? `${row.name}：${row.content}` : row.content;
+    if (role === 'model') {
+      // 历史回复里的 @ 标签不给模型看，免得它自己仿写标签
+      text = String(text || '').replace(/<qqbot-at-user\s+id="[^"]*"\s*\/>/g, '').replace(/<@!?[^>]*>/g, '').trim();
+    }
     if (!text) continue;
     const last = contents[contents.length - 1];
     if (last && last.role === role) {
@@ -596,8 +600,19 @@ export async function handleReplyJob(env, job) {
   const mood = { ...prevMood, ...nextMoodData };
 
   const images = hasImage ? await fetchImageParts(p.attachments) : [];
-  const fallbackText = p.name ? `${p.name}：${p.text || '（发了一条消息）'}` : p.text || '（发了一条消息）';
-  const contents = mergeContents(rows, images, fallbackText);
+  // 多人并发时只取“触发消息之前”的历史，并把当前要回复的消息单独标出来，避免接错人
+  const curIdx = rows.findIndex((r) => r.msg_id && p.msgId && r.msg_id === p.msgId);
+  const historyRows = curIdx >= 0 ? rows.slice(0, curIdx) : rows;
+  const contents = mergeContents(historyRows, [], '');
+  const speaker = p.name || '对方';
+  const curText = `[${speaker}]：${p.text || '（发了一条消息）'}`;
+  const marker = `（下面是现在要回复的消息，回复对象是 ${speaker}，不要接错成其他人说的话）\n${curText}`;
+  if (contents.length && contents[contents.length - 1].role === 'user') {
+    contents[contents.length - 1].parts[0].text += `\n${marker}`;
+  } else {
+    contents.push({ role: 'user', parts: [{ text: marker }] });
+  }
+  if (images.length) contents[contents.length - 1].parts.push(...images);
 
   const strongEmotion =
     cls.intensity >= 0.75 || (['难过', '委屈', '生气', '激动'].includes(mood.emotion) && (mood.intensity || 0) >= 0.6);
@@ -607,7 +622,7 @@ export async function handleReplyJob(env, job) {
   const tools = [];
   if (allowVoice) tools.push(TOOL_DECLS.send_voice);
   tools.push(TOOL_DECLS.send_email);
-  if (isGroup) tools.push(TOOL_DECLS.mention_user);
+  if (isGroup && !p.chime) tools.push(TOOL_DECLS.mention_user);
   tools.push(TOOL_DECLS.web_search, TOOL_DECLS.web_fetch, TOOL_DECLS.read_logs);
 
   const system = buildSystemPrompt({
@@ -684,14 +699,15 @@ export async function handleReplyJob(env, job) {
     return;
   }
 
-  // 三种回复方式随机：直接回 / 引用回 / @回（私聊只有直接回、引用回）
-  const modePool = isGroup ? ['direct', 'quote', 'at'] : ['direct', 'quote'];
+  // 三种回复方式随机：直接回 / 引用回 / @回（私聊只有直接回、引用回；插话不 @ 人）
+  const modePool = isGroup && !p.chime ? ['direct', 'quote', 'at'] : ['direct', 'quote'];
   let replyMode = modePool[Math.floor(Math.random() * modePool.length)];
   if (replyMode === 'quote' && !p.quoteIdx) replyMode = 'direct';
   if (replyMode === 'at' && !p.authorId) replyMode = 'direct';
   if (replyMode === 'at' && !ctx.mentions.includes(p.authorId)) ctx.mentions.push(p.authorId);
 
   let replyText = cleanReply(finalText || '');
+  replyText = replyText.replace(/<qqbot-at-user\s+id="[^"]*"\s*\/>/g, '').replace(/<@!?[^>]*>/g, '').trim();
   if (replyText.length <= 40) replyText = replyText.replace(/。+$/, '');
   if (ctx.mentions.length) {
     const prefix = ctx.mentions.map(renderMentionTag).join(' ') + ' ';
@@ -783,7 +799,7 @@ export async function handleLearnJob(env, job) {
     analysis = parseJsonLoose(out.text);
   } catch (e) {
     await store.log(env, 'warn', 'learn-fail', truncStr(e.message, 160));
-    return;
+    throw e;
   }
 
   if (analysis && typeof analysis === 'object') {

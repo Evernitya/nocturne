@@ -104,7 +104,7 @@ async function deployNocturne() {
     MODEL_MODE: env.MODEL_MODE || 'auto',
     MAIN_TIMEOUT_MS: env.MAIN_TIMEOUT_MS || '7000',
     LIGHT_TIMEOUT_MS: env.LIGHT_TIMEOUT_MS || '9000',
-    GROUP_CHIME_RATE: env.GROUP_CHIME_RATE || '0.2',
+    GROUP_CHIME_RATE: env.GROUP_CHIME_RATE || '0.1',
     CONTEXT_LIMIT: env.CONTEXT_LIMIT || '60',
     MEMORY_LIMIT: env.MEMORY_LIMIT || '12',
     IMAGE_ALLOW_HOSTS: env.IMAGE_ALLOW_HOSTS || '',

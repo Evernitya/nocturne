@@ -1,5 +1,13 @@
 // 文本清洗与纯函数工具（可在 Node 下直接测试）
 
+export function normalizeQQContent(text) {
+  return String(text || '')
+    .replace(/<faceType=[^>]*>/g, '[表情]')
+    .replace(/<(?:mface|marketface|emoji)[^>]*>/gi, '[表情]')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function stripMention(text) {
   return String(text || '')
     .replace(/<@!?[^>]*>/g, ' ')

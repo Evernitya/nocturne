@@ -47,7 +47,7 @@ test('isJunk 过滤广告/刷屏/纯符号', () => {
 });
 
 test('isValidEmail', () => {
-  assert.equal(isValidEmail('your-email@example.com'), true);
+  assert.equal(isValidEmail('test@example.com'), true);
   assert.equal(isValidEmail('a@b'), false);
   assert.equal(isValidEmail('bad\n@qq.com'), false);
 });

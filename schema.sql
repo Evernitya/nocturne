@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS messages (
   name TEXT NOT NULL DEFAULT '',
   author_id TEXT NOT NULL DEFAULT '',
   content TEXT NOT NULL,
+  msg_id TEXT NOT NULL DEFAULT '',
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_messages_chat ON messages(chat_key, id);

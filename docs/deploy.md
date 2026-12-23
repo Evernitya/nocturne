@@ -115,7 +115,7 @@ QQ 邮箱开启 SMTP 后拿到**授权码**（不是登录密码）：
 | `OWNER_OPENIDS` | secret | 管理员 openid，逗号分隔；上线后给机器人发 `/whoami` 获取 |
 | `CONTEXT_LIMIT` | var | 注入最近消息条数，默认 60 |
 | `MEMORY_LIMIT` | var | 注入相关记忆条数，默认 12 |
-| `GROUP_CHIME_RATE` | var | 群聊没 @ 时插话概率，默认 0.2（设 0 关闭） |
+| `GROUP_CHIME_RATE` | var | 群聊没 @ 时插话概率，默认 0.1（0–7 点减半；设 0 关闭；需要群主开全量群消息权限） |
 | `MAIL_DAILY_LIMIT` | var | 每日邮件上限，默认 10 |
 | `IMAGE_ALLOW_HOSTS` | var | `send_image` 额外允许的域名，逗号分隔 |
 | `ENABLE_MARKDOWN` | var | 默认 `1`，设 `0` 关闭 Markdown |
@@ -204,6 +204,8 @@ curl -X POST -H "x-internal-token: $RELAY_TOKEN" -H 'Content-Type: application/j
 | Webhook 返回 401 | `QQ_SECRET`/`QQ_SEED` 不对；日志里找 `webhook-bad-sig` |
 | 机器人不回私聊/群聊 | 先看 D1 `logs` 有没有收到事件：`event-ignored` 说明事件类型没接；`group-event` 里 `at=false` 表示 @ 没识别到 |
 | 群里 @ 不出蓝色名字 / 露出标签 | 开放平台没开原生 Markdown，或消息没走 `msg_type=2`；日志看 `md-fallback` |
+| 群里正常说话收不到（`webhook` 无记录） | 官方机器人默认只推 @ 她的消息；让群主开启全量群消息权限，或检查开放平台事件订阅 |
+| 多人聊天回错人 | 已通过 `messages.msg_id` 截断历史到触发消息并标注回复对象；确认 D1 已执行最新 `schema.sql` |
 | 模型 400 `Requests ending with a model turn` | 历史最后一条不是 user；代码已兜底，若仍出现检查自定义改动 |
 | 模型 429 / 503 | `MAIN_MODEL` 免费额度用尽或高负载；自动回落 lite，可在 D1 `misc.heavy_cooldown_until` 看到冷却 |
 | 语音 40093006 | QQ 富媒体上传只接受 JSON（`file_type:3` + `file_name` + `file_data` base64），不能 multipart |
