@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/YuNekoMax/nocturne/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-141413?style=flat-square" alt="license"></a>
+  <a href="https://github.com/Evernitya/nocturne/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-141413?style=flat-square" alt="license"></a>
   <a href="https://workers.cloudflare.com/"><img src="https://img.shields.io/badge/Cloudflare-Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare Workers"></a>
   <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-24+-5FA04E?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 24+"></a>
   <a href="https://q.qq.com/"><img src="https://img.shields.io/badge/QQ-官方机器人-12B7F5?style=flat-square" alt="QQ Official Bot"></a>
@@ -190,4 +190,4 @@ npm test        # node --test，零依赖
 
 ## License
 
-[MIT](LICENSE) © 2026 YuNekoMax
+[MIT](LICENSE) © 2026 Evernitya
