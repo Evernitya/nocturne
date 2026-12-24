@@ -12,20 +12,30 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Evernitya/nocturne/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-141413?style=flat-square" alt="license"></a>
-  <a href="https://workers.cloudflare.com/"><img src="https://img.shields.io/badge/Cloudflare-Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare Workers"></a>
-  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-24+-5FA04E?style=flat-square&logo=node.js&logoColor=white" alt="Node.js 24+"></a>
-  <a href="https://q.qq.com/"><img src="https://img.shields.io/badge/QQ-官方机器人-12B7F5?style=flat-square" alt="QQ Official Bot"></a>
-  <a href="https://ai.google.dev/"><img src="https://img.shields.io/badge/Gemini-Function%20Calling-8E75B2?style=flat-square" alt="Gemini"></a>
-  <img src="https://img.shields.io/badge/dependencies-0-141413?style=flat-square" alt="zero dependencies">
+  <a href="https://github.com/Evernitya/nocturne/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-C96F4A?style=flat-square&labelColor=23211D" alt="license"></a>
+  <a href="https://workers.cloudflare.com/"><img src="https://img.shields.io/badge/Cloudflare-Workers-E8855A?style=flat-square&logo=cloudflare&logoColor=white&labelColor=23211D" alt="Cloudflare Workers"></a>
+  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-24+-5FA04E?style=flat-square&logo=node.js&logoColor=white&labelColor=23211D" alt="Node.js 24+"></a>
+  <a href="https://q.qq.com/"><img src="https://img.shields.io/badge/QQ-官方机器人-4A9ED8?style=flat-square&labelColor=23211D" alt="QQ Official Bot"></a>
+  <a href="https://ai.google.dev/"><img src="https://img.shields.io/badge/Gemini-Function%20Calling-9A86C4?style=flat-square&labelColor=23211D" alt="Gemini"></a>
+  <img src="https://img.shields.io/badge/dependencies-0-77716A?style=flat-square&labelColor=23211D" alt="zero dependencies">
 </p>
 
 <p align="center">
-  <a href="docs/deploy.md">部署指南</a> ·
-  <a href="docs/usage.md">使用文档</a> ·
-  <a href="docs/requirements.md">需求对照</a> ·
-  <a href="#架构">架构</a> ·
-  <a href="#指令">指令</a>
+  <a href="docs/deploy.md"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/key-deploy-night.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/key-deploy-day.svg">
+    <img src="docs/assets/readme/key-deploy-day.svg" alt="部署指南" height="46">
+  </picture></a>
+  <a href="docs/usage.md"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/key-usage-night.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/key-usage-day.svg">
+    <img src="docs/assets/readme/key-usage-day.svg" alt="使用文档" height="46">
+  </picture></a>
+  <a href="LICENSE"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/key-license-night.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/key-license-day.svg">
+    <img src="docs/assets/readme/key-license-day.svg" alt="MIT 协议" height="46">
+  </picture></a>
 </p>
 
 ---
@@ -38,7 +48,13 @@
   <img src="docs/assets/preview.svg" alt="Nocturne 聊天与处理流程示意" width="100%">
 </p>
 
-## ✨ 特性
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/sec-intro-night.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/sec-intro-day.svg">
+    <img src="docs/assets/readme/sec-intro-day.svg" alt="特性" width="100%">
+  </picture>
+</p>
 
 | | |
 | --- | --- |
@@ -53,7 +69,13 @@
 | ⚡ **快且省** | 普通短聊走 `gemini-3.5-flash-lite`（~1s），复杂/情绪/长消息才升 `gemini-4-helium`；429/503 自动冷却并回落 |
 | 🛡️ **有兜底** | Ed25519 验签、事件去重、任务队列 + 每分钟 cron 补跑、D1 原子 batch、限流、日志脱敏、SSRF 防护、图片域名白名单 |
 
-## 🧰 工具一览
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/sec-tools-night.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/sec-tools-day.svg">
+    <img src="docs/assets/readme/sec-tools-day.svg" alt="工具一览" width="100%">
+  </picture>
+</p>
 
 全部通过 Gemini 官方 Function Calling 调用，正常聊天描述需求即可，不是斜杠命令。
 
@@ -72,7 +94,13 @@
 | `read_diary` | 看自己最近的小记 |
 | `read_logs` | 查看自己脱敏后的运行日志 |
 
-## 指令
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/sec-commands-night.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/sec-commands-day.svg">
+    <img src="docs/assets/readme/sec-commands-day.svg" alt="指令" width="100%">
+  </picture>
+</p>
 
 输入 `/` 会弹出 QQ 指令面板（通过 `scripts/sync-panels.mjs` 同步到开放平台）：
 
@@ -89,7 +117,13 @@
 | `/stats` | 今日统计（回复/搜索/语音/邮件/限流/失败…） | 管理员 |
 | `/logs` | 最近 15 条脱敏日志（Markdown 代码块） | 管理员 |
 
-## 架构
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/sec-arch-night.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/sec-arch-day.svg">
+    <img src="docs/assets/readme/sec-arch-day.svg" alt="架构" width="100%">
+  </picture>
+</p>
 
 ```mermaid
 flowchart LR
@@ -114,7 +148,13 @@ flowchart LR
 - **学习**：后台轻模型只从真人原句提取语气、记忆、画像；滚动摘要每 8 条真人消息合并一次
 - **存储**：`messages` `memories` `style_items` `moods` `profiles` `summaries` `diary` `jobs` `logs` `mail_log` `msg_seqs` `seen_events` `rate_limits` `misc`
 
-## 快速开始
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/sec-quickstart-night.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/sec-quickstart-day.svg">
+    <img src="docs/assets/readme/sec-quickstart-day.svg" alt="快速开始" width="100%">
+  </picture>
+</p>
 
 ```bash
 # 1. 建 D1 并建表
@@ -181,7 +221,13 @@ npm run check   # 语法检查
 npm test        # node --test，零依赖
 ```
 
-## 已知限制
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/sec-limits-night.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/sec-limits-day.svg">
+    <img src="docs/assets/readme/sec-limits-day.svg" alt="已知限制" width="100%">
+  </picture>
+</p>
 
 - QQ 官方机器人在群里默认只能收到 **@ 她** 的消息；想让她看到全部群消息并按概率插话，需要群主在群设置里开启接收全部消息权限。
 - 原生 Markdown 权限未开时，`@` 外的富排版会回退为纯文本。

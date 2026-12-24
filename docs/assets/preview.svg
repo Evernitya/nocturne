@@ -1,80 +1,80 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" viewBox="0 0 1100 600" font-family="-apple-system,'PingFang SC','Helvetica Neue',Arial,sans-serif">
-  <rect width="1100" height="600" fill="#F7F5EF"/>
-  <rect x="40" y="40" width="620" height="520" rx="18" fill="#FFFFFF" stroke="#E3DFD4"/>
-  <text x="68" y="82" font-size="15" font-weight="700" fill="#141413">群聊 · 日常</text>
-  <text x="628" y="82" font-size="12" fill="#8E8A80" text-anchor="end">QQ · Nocturne</text>
-  <line x1="40" y1="102" x2="660" y2="102" stroke="#EFECE3"/>
+  <rect width="1100" height="600" fill="#FAF8F4"/>
+  <rect x="40" y="40" width="620" height="520" rx="18" fill="#FFFFFF" stroke="#E6DFD5"/>
+  <text x="68" y="82" font-size="15" font-weight="700" fill="#23211D">群聊 · 日常</text>
+  <text x="628" y="82" font-size="12" fill="#77716A" text-anchor="end">QQ · Nocturne</text>
+  <line x1="40" y1="102" x2="660" y2="102" stroke="#EFEAE1"/>
 
   <g font-size="15">
-    <circle cx="86" cy="138" r="16" fill="#E9E5DA"/>
-    <text x="86" y="143" font-size="12" fill="#6B675E" text-anchor="middle">A</text>
-    <text x="114" y="133" font-size="12" fill="#8E8A80">群友 A</text>
-    <rect x="114" y="142" width="120" height="38" rx="12" fill="#F3F1EA"/>
-    <text x="128" y="167" fill="#141413">今晚吃啥</text>
+    <circle cx="86" cy="138" r="16" fill="#EDE8DF"/>
+    <text x="86" y="143" font-size="12" fill="#77716A" text-anchor="middle">A</text>
+    <text x="114" y="133" font-size="12" fill="#77716A">群友 A</text>
+    <rect x="114" y="142" width="120" height="38" rx="12" fill="#F4F0E8"/>
+    <text x="128" y="167" fill="#23211D">今晚吃啥</text>
 
-    <circle cx="86" cy="212" r="16" fill="#E9E5DA"/>
-    <text x="86" y="217" font-size="12" fill="#6B675E" text-anchor="middle">B</text>
-    <text x="114" y="207" font-size="12" fill="#8E8A80">群友 B</text>
-    <rect x="114" y="216" width="170" height="38" rx="12" fill="#F3F1EA"/>
-    <text x="128" y="241" fill="#141413">别问 问就是火锅</text>
+    <circle cx="86" cy="212" r="16" fill="#EDE8DF"/>
+    <text x="86" y="217" font-size="12" fill="#77716A" text-anchor="middle">B</text>
+    <text x="114" y="207" font-size="12" fill="#77716A">群友 B</text>
+    <rect x="114" y="216" width="170" height="38" rx="12" fill="#F4F0E8"/>
+    <text x="128" y="241" fill="#23211D">别问 问就是火锅</text>
 
-    <circle cx="86" cy="286" r="16" fill="#141413"/>
-    <text x="86" y="291" font-size="12" fill="#FFF500" text-anchor="middle">N</text>
-    <text x="114" y="281" font-size="12" fill="#8E8A80">薇丝珀 · 引用回复</text>
-    <rect x="114" y="290" width="392" height="62" rx="12" fill="#141413"/>
-    <rect x="128" y="302" width="3" height="38" fill="#FFF500"/>
-    <text x="142" y="316" font-size="12" fill="#B9B5A9">引用 群友 B：别问 问就是火锅</text>
-    <text x="142" y="338" fill="#F2F0E9">行 那就火锅 别问第二遍</text>
+    <circle cx="86" cy="286" r="16" fill="#23211D"/>
+    <text x="86" y="291" font-size="12" fill="#E08A63" text-anchor="middle">N</text>
+    <text x="114" y="281" font-size="12" fill="#77716A">薇丝珀 · 引用回复</text>
+    <rect x="114" y="290" width="392" height="62" rx="12" fill="#23211D"/>
+    <rect x="128" y="302" width="3" height="38" fill="#C96F4A"/>
+    <text x="142" y="316" font-size="12" fill="#B8B1A6">引用 群友 B：别问 问就是火锅</text>
+    <text x="142" y="338" fill="#F3EFE7">行 那就火锅 别问第二遍</text>
 
-    <circle cx="86" cy="392" r="16" fill="#E9E5DA"/>
-    <text x="86" y="397" font-size="12" fill="#6B675E" text-anchor="middle">A</text>
-    <text x="114" y="387" font-size="12" fill="#8E8A80">群友 A</text>
-    <rect x="114" y="396" width="150" height="38" rx="12" fill="#F3F1EA"/>
-    <text x="128" y="421" fill="#141413">明天降温记得加衣</text>
+    <circle cx="86" cy="392" r="16" fill="#EDE8DF"/>
+    <text x="86" y="397" font-size="12" fill="#77716A" text-anchor="middle">A</text>
+    <text x="114" y="387" font-size="12" fill="#77716A">群友 A</text>
+    <rect x="114" y="396" width="150" height="38" rx="12" fill="#F4F0E8"/>
+    <text x="128" y="421" fill="#23211D">明天降温记得加衣</text>
 
-    <circle cx="86" cy="470" r="16" fill="#141413"/>
-    <text x="86" y="475" font-size="12" fill="#FFF500" text-anchor="middle">N</text>
-    <text x="114" y="465" font-size="12" fill="#8E8A80">薇丝珀 · 插话</text>
-    <rect x="114" y="474" width="178" height="38" rx="12" fill="#141413"/>
-    <text x="128" y="499" fill="#F2F0E9">收到 我冻不起</text>
+    <circle cx="86" cy="470" r="16" fill="#23211D"/>
+    <text x="86" y="475" font-size="12" fill="#E08A63" text-anchor="middle">N</text>
+    <text x="114" y="465" font-size="12" fill="#77716A">薇丝珀 · 插话</text>
+    <rect x="114" y="474" width="178" height="38" rx="12" fill="#23211D"/>
+    <text x="128" y="499" fill="#F3EFE7">收到 我冻不起</text>
   </g>
 
-  <rect x="690" y="40" width="370" height="520" rx="18" fill="#FDFCF8" stroke="#E3DFD4"/>
-  <text x="718" y="82" font-size="15" font-weight="700" fill="#141413">她在背后做什么</text>
-  <line x1="690" y1="102" x2="1060" y2="102" stroke="#EFECE3"/>
+  <rect x="690" y="40" width="370" height="520" rx="18" fill="#FDFCF9" stroke="#E6DFD5"/>
+  <text x="718" y="82" font-size="15" font-weight="700" fill="#23211D">她在背后做什么</text>
+  <line x1="690" y1="102" x2="1060" y2="102" stroke="#EFEAE1"/>
 
   <g font-size="13">
     <g transform="translate(718,132)">
-      <circle cx="10" cy="10" r="10" fill="#FFF500"/><text x="10" y="14" text-anchor="middle" font-weight="700" fill="#141413" font-size="11">1</text>
-      <text x="32" y="8" font-weight="700" fill="#141413">Webhook 验签</text>
-      <text x="32" y="26" fill="#6B675E">Ed25519 · 去重 · 一次 D1 batch</text>
+      <circle cx="10" cy="10" r="10" fill="#F3E6DE"/><text x="10" y="14" text-anchor="middle" font-weight="700" fill="#A85532" font-size="11">1</text>
+      <text x="32" y="8" font-weight="700" fill="#23211D">Webhook 验签</text>
+      <text x="32" y="26" fill="#77716A">Ed25519 · 去重 · 一次 D1 batch</text>
     </g>
     <g transform="translate(718,196)">
-      <circle cx="10" cy="10" r="10" fill="#FFF500"/><text x="10" y="14" text-anchor="middle" font-weight="700" fill="#141413" font-size="11">2</text>
-      <text x="32" y="8" font-weight="700" fill="#141413">区分说话人</text>
-      <text x="32" y="26" fill="#6B675E">只取触发消息之前的历史</text>
+      <circle cx="10" cy="10" r="10" fill="#F3E6DE"/><text x="10" y="14" text-anchor="middle" font-weight="700" fill="#A85532" font-size="11">2</text>
+      <text x="32" y="8" font-weight="700" fill="#23211D">区分说话人</text>
+      <text x="32" y="26" fill="#77716A">只取触发消息之前的历史</text>
     </g>
     <g transform="translate(718,260)">
-      <circle cx="10" cy="10" r="10" fill="#FFF500"/><text x="10" y="14" text-anchor="middle" font-weight="700" fill="#141413" font-size="11">3</text>
-      <text x="32" y="8" font-weight="700" fill="#141413">选择模型</text>
-      <text x="32" y="26" fill="#6B675E">短聊 lite · 复杂/情绪 helium</text>
+      <circle cx="10" cy="10" r="10" fill="#F3E6DE"/><text x="10" y="14" text-anchor="middle" font-weight="700" fill="#A85532" font-size="11">3</text>
+      <text x="32" y="8" font-weight="700" fill="#23211D">选择模型</text>
+      <text x="32" y="26" fill="#77716A">短聊 lite · 复杂/情绪 helium</text>
     </g>
     <g transform="translate(718,324)">
-      <circle cx="10" cy="10" r="10" fill="#FFF500"/><text x="10" y="14" text-anchor="middle" font-weight="700" fill="#141413" font-size="11">4</text>
-      <text x="32" y="8" font-weight="700" fill="#141413">官方 Function Calling</text>
-      <text x="32" y="26" fill="#6B675E">搜索 / 语音 / 邮件 / 记忆 / 天气…</text>
+      <circle cx="10" cy="10" r="10" fill="#F3E6DE"/><text x="10" y="14" text-anchor="middle" font-weight="700" fill="#A85532" font-size="11">4</text>
+      <text x="32" y="8" font-weight="700" fill="#23211D">官方 Function Calling</text>
+      <text x="32" y="26" fill="#77716A">搜索 / 语音 / 邮件 / 记忆 / 天气…</text>
     </g>
     <g transform="translate(718,388)">
-      <circle cx="10" cy="10" r="10" fill="#FFF500"/><text x="10" y="14" text-anchor="middle" font-weight="700" fill="#141413" font-size="11">5</text>
-      <text x="32" y="8" font-weight="700" fill="#141413">三种回复方式</text>
-      <text x="32" y="26" fill="#6B675E">直接 / 引用 / @ · 随机</text>
+      <circle cx="10" cy="10" r="10" fill="#F3E6DE"/><text x="10" y="14" text-anchor="middle" font-weight="700" fill="#A85532" font-size="11">5</text>
+      <text x="32" y="8" font-weight="700" fill="#23211D">三种回复方式</text>
+      <text x="32" y="26" fill="#77716A">直接 / 引用 / @ · 随机</text>
     </g>
     <g transform="translate(718,452)">
-      <circle cx="10" cy="10" r="10" fill="#141413"/><text x="10" y="14" text-anchor="middle" font-weight="700" fill="#FFF500" font-size="11">6</text>
-      <text x="32" y="8" font-weight="700" fill="#141413">后台学习</text>
-      <text x="32" y="26" fill="#6B675E">语气 / 记忆 / 画像 / 摘要 / 小记</text>
+      <circle cx="10" cy="10" r="10" fill="#23211D"/><text x="10" y="14" text-anchor="middle" font-weight="700" fill="#E08A63" font-size="11">6</text>
+      <text x="32" y="8" font-weight="700" fill="#23211D">后台学习</text>
+      <text x="32" y="26" fill="#77716A">语气 / 记忆 / 画像 / 摘要 / 小记</text>
     </g>
   </g>
-  <line x1="718" y1="518" x2="1032" y2="518" stroke="#EFECE3"/>
-  <text x="718" y="541" font-size="12" fill="#8E8A80">Cloudflare Workers + D1 · 无需自建服务器</text>
+  <line x1="718" y1="518" x2="1032" y2="518" stroke="#EFEAE1"/>
+  <text x="718" y="541" font-size="12" fill="#77716A">Cloudflare Workers + D1 · 无需自建服务器</text>
 </svg>

@@ -1,22 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" font-family="-apple-system,'PingFang SC','Helvetica Neue',Arial,sans-serif">
-  <rect width="1200" height="280" fill="#F7F5EF"/>
-  <rect x="0" y="0" width="10" height="280" fill="#FFF500"/>
-  <g stroke="#141413" stroke-opacity="0.08">
+  <rect width="1200" height="280" fill="#FAF8F4"/>
+  <rect x="0" y="0" width="8" height="280" fill="#C96F4A"/>
+  <g stroke="#23211D" stroke-opacity="0.06">
     <path d="M0 70 H1200 M0 140 H1200 M0 210 H1200"/>
   </g>
-  <text x="64" y="96" font-size="15" letter-spacing="5" fill="#6B675E">QQ OFFICIAL BOT</text>
-  <text x="60" y="170" font-size="88" font-weight="700" letter-spacing="-2" fill="#141413">Nocturne</text>
-  <text x="64" y="212" font-size="22" fill="#141413">薇丝珀 <tspan fill="#6B675E">/ Vesper</tspan><tspan fill="#6B675E"> · 像真实群友一样说话的 QQ 机器人</tspan></text>
+  <text x="64" y="96" font-size="15" letter-spacing="5" fill="#77716A">QQ OFFICIAL BOT</text>
+  <text x="60" y="170" font-size="88" font-weight="700" letter-spacing="-2" fill="#23211D">Nocturne</text>
+  <text x="64" y="212" font-size="22" fill="#23211D">薇丝珀 <tspan fill="#77716A">/ Vesper</tspan><tspan fill="#77716A"> · 像真实群友一样说话的 QQ 机器人</tspan></text>
   <g transform="translate(64,238)">
-    <rect x="0" y="-16" width="190" height="28" rx="4" fill="#FFF500"/>
-    <text x="14" y="3" font-size="13" font-weight="700" fill="#141413">CLOUDFLARE WORKERS + D1</text>
-    <text x="210" y="3" font-size="13" fill="#6B675E">GEMINI FUNCTION CALLING · ZERO DEPENDENCIES</text>
+    <rect x="0" y="-16" width="208" height="28" rx="14" fill="#C96F4A"/>
+    <text x="104" y="3" font-size="12.5" font-weight="700" letter-spacing="0.6" text-anchor="middle" fill="#FAF8F4">CLOUDFLARE WORKERS + D1</text>
+    <text x="226" y="3" font-size="13" fill="#77716A">GEMINI FUNCTION CALLING · ZERO DEPENDENCIES</text>
   </g>
-  <g transform="translate(980,140)" fill="none" stroke="#141413" stroke-width="2">
-    <circle cx="0" cy="0" r="64" stroke-opacity="0.25"/>
-    <path d="M8 -34 A44 44 0 1 0 38 14 A36 36 0 0 1 8 -34 Z" fill="#141413" stroke="none"/>
-    <circle cx="42" cy="-40" r="3" fill="#FFF500" stroke="none"/>
-    <circle cx="58" cy="-10" r="2" fill="#141413" stroke="none"/>
-    <circle cx="30" cy="52" r="2" fill="#141413" stroke="none"/>
+  <g transform="translate(980,140)" fill="none" stroke="#23211D" stroke-width="2">
+    <circle cx="0" cy="0" r="64" stroke-opacity="0.22"/>
+    <path d="M8 -34 A44 44 0 1 0 38 14 A36 36 0 0 1 8 -34 Z" fill="#23211D" stroke="none"/>
+    <circle cx="42" cy="-40" r="3.5" fill="#C96F4A" stroke="none"/>
+    <circle cx="58" cy="-10" r="2" fill="#23211D" stroke="none"/>
+    <circle cx="30" cy="52" r="2" fill="#23211D" stroke="none"/>
+    <circle cx="-48" cy="26" r="1.8" fill="#C96F4A" stroke="none"/>
   </g>
 </svg>
