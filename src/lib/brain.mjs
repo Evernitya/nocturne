@@ -659,11 +659,23 @@ export async function handleReplyJob(env, job) {
   // 被要求时 80% 概率给语音；情绪强烈时允许发
   const allowVoice = (cls.want_voice && Math.random() < 0.8) || strongEmotion;
 
-  const tools = [];
+  const tools = [
+    TOOL_DECLS.send_email,
+    TOOL_DECLS.generate_image,
+    TOOL_DECLS.send_image,
+    TOOL_DECLS.web_search,
+    TOOL_DECLS.web_fetch,
+    TOOL_DECLS.read_logs,
+    TOOL_DECLS.save_memory,
+    TOOL_DECLS.forget_memory,
+    TOOL_DECLS.recall_memory,
+    TOOL_DECLS.who_is,
+    TOOL_DECLS.get_weather,
+    TOOL_DECLS.get_hotlist,
+    TOOL_DECLS.read_diary,
+  ];
   if (allowVoice) tools.push(TOOL_DECLS.send_voice);
-  tools.push(TOOL_DECLS.send_email);
   if (isGroup && !p.chime) tools.push(TOOL_DECLS.mention_user);
-  tools.push(TOOL_DECLS.web_search, TOOL_DECLS.web_fetch, TOOL_DECLS.read_logs);
 
   const system = buildSystemPrompt({
     botName: c.botName,
