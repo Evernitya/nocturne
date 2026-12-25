@@ -20,7 +20,7 @@ test('renderMentionTag', () => {
 });
 
 test('TOOL_DECLS 含全部官方工具', () => {
-  assert.deepEqual(Object.keys(TOOL_DECLS).sort(), ['forget_memory','get_hotlist','get_weather','mention_user','read_diary','read_logs','recall_memory','save_memory','send_email','send_image','send_voice','web_fetch','web_search','who_is']);
+  assert.deepEqual(Object.keys(TOOL_DECLS).sort(), ['forget_memory','generate_image','get_hotlist','get_weather','mention_user','read_diary','read_logs','recall_memory','save_memory','send_email','send_image','send_voice','web_fetch','web_search','who_is']);
   assert.equal(TOOL_DECLS.send_email.parameters.type, 'OBJECT');
 });
 

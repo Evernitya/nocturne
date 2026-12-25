@@ -8,6 +8,7 @@ import { sendMail } from './lib/email.mjs';
 import { webSearch, fetchPage } from './lib/search.mjs';
 import { shouldChime } from './lib/heuristics.mjs';
 import { ensureDailyDiary } from './lib/life.mjs';
+import { normalizeImageRequest, generateImage } from './lib/imagegen.mjs';
 
 async function handleWebhook(request, env, ctx) {
   const rawBody = await request.text();
@@ -226,6 +227,43 @@ export default {
         body: JSON.stringify({ appId: env.QQ_APPID, clientSecret: env.QQ_SECRET }),
       })));
       return Response.json({ ok: true, out });
+    }
+    if (url.pathname === '/debug/imagegen') {
+      const tok = request.headers.get('x-internal-token') || '';
+      if (!tok || tok !== env.RELAY_TOKEN) return Response.json({ ok: false, error: 'unauthorized' }, { status: 401 });
+      const base = String(env.IMAGE_API_BASE || 'https://grsaiapi.com').replace(/\/+$/, '');
+      if (request.method === 'GET') {
+        const t0 = Date.now();
+        let reachable = false, status = 0;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 8000);
+        try {
+          const r = await fetch(base, { method: 'GET', signal: ctrl.signal });
+          status = r.status;
+          reachable = r.status < 500;
+        } catch {} finally {
+          clearTimeout(timer);
+        }
+        return Response.json({
+          ok: true,
+          configured: Boolean(env.IMAGE_API_KEY),
+          base,
+          reachable,
+          status,
+          ms: Date.now() - t0,
+        });
+      }
+      const b = await request.json().catch(() => ({}));
+      const prompt = String(b.prompt || '').trim();
+      if (!prompt) return Response.json({ ok: false, error: 'prompt required' }, { status: 400 });
+      const n = normalizeImageRequest(b);
+      const t0 = Date.now();
+      try {
+        const out = await generateImage(env, { prompt, model: n.model, aspectRatio: n.aspectRatio, quality: n.quality, images: [] });
+        return Response.json({ ok: true, ms: Date.now() - t0, chosen: n, ...out });
+      } catch (e) {
+        return Response.json({ ok: false, ms: Date.now() - t0, error: e.message }, { status: 500 });
+      }
     }
     if (url.pathname === '/debug/mail' && request.method === 'POST') {
       const tok = request.headers.get('x-internal-token') || '';

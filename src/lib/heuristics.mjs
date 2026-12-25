@@ -6,6 +6,7 @@ export function quickFlags(text) {
     wantVoice: /发.{0,4}语音|语音|说给我听|听听.{0,3}声音|念给我|用声音|唱.{0,4}给我/i.test(t),
     wantMail: /邮件|邮箱|e-?mail/i.test(t),
     readLog: /日志|log|报错|出错|你怎么了|运行情况/i.test(t),
+    wantImage: /(?:画|生成|做|整).{0,4}(?:图|图片|插画|头像|海报|表情包|一张|一只|一个|一幅|只|个)|绘图|配图|文生图|图生图|改图|把.{0,8}图.{0,6}(?:改|变|换|修)/i.test(t),
   };
 }
 
@@ -16,7 +17,9 @@ export function classifyFast({ text, hasImage = false }) {
   let emotion = '平静';
   let intensity = 0.3;
 
-  if (hasImage) {
+  if (flags.wantImage) {
+    scene = '要画图';
+  } else if (hasImage) {
     scene = '发图';
   } else if (flags.wantMail) {
     scene = '要邮件';
@@ -61,7 +64,7 @@ export function shouldUseHeavy({ text, scene, hasImage = false, mode = 'auto' })
   if (hasImage) return true;
   const t = String(text || '');
   if (t.length >= 50) return true;
-  if (['求助', '被骂', '挑衅', '难过', '要邮件'].includes(scene)) return true;
+  if (['求助', '被骂', '挑衅', '难过', '要邮件', '要画图'].includes(scene)) return true;
   return /帮|怎么|为什么|如何|分析|写|总结|计划|代码|翻译|邮件|难过|哭|委屈/.test(t);
 }
 

@@ -12,6 +12,7 @@ Nocturne 完全跑在 **Cloudflare Workers + D1** 上，不需要自己的服务
 | DeepSeek Search API key | `web_search` 工具 | 可用（没有则搜索回落维基百科） |
 | Fish Audio API key + 音色 ID | `send_voice` 语音 | 可选（没有则不发语音） |
 | QQ 邮箱（或其他 SMTP） | `send_email` 工具 | 可选 |
+| Grsai API key | `generate_image` 图片生成 | 可选（没有则不发图） |
 | Node.js ≥ 24 | 本地构建、测试、同步面板 | 必需 |
 
 项目零 npm 依赖，不需要 `npm install`。
@@ -64,7 +65,16 @@ wrangler d1 execute nocturne --remote --file=schema.sql
 
 不想加反代也可以让机器人直接调 `https://api.fish.audio`（把 Fish key 填进 `FISH_PROXY_TOKEN` 并将 `FISH_PROXY_URL` 设为 `https://api.fish.audio`），但会让 key 出现在机器人 Worker 里。
 
-### 2.4 邮件（可选）
+### 2.4 图片生成（可选）
+
+用 [Grsai](https://grsai.ai) 的 GPT Image 接口（`POST /v1/api/generate`）：
+
+- `IMAGE_API_KEY`：Grsai API key（secret）
+- `IMAGE_API_BASE`：接口节点，默认 `https://grsaiapi.com`（全球节点；国内节点 `https://grsai.dakka.com.cn`，Worker 里如果访问不了就用默认全球节点）
+
+支持文字生图和文+图生成（会自动把当前消息附带的图片下载转 base64 作为参考图），模型自己选 8 个 GPT Image 模型以及比例 / 1K-4K 分辨率 / auto-max 精度档位，任务进队列生成后自动把图发回聊天。可用 `POST /debug/imagegen`（带 `x-internal-token`）做连通性测试。
+
+### 2.5 邮件（可选）
 
 QQ 邮箱开启 SMTP 后拿到**授权码**（不是登录密码）：
 
@@ -119,6 +129,8 @@ QQ 邮箱开启 SMTP 后拿到**授权码**（不是登录密码）：
 | `MAIL_DAILY_LIMIT` | var | 每日邮件上限，默认 10 |
 | `IMAGE_ALLOW_HOSTS` | var | `send_image` 额外允许的域名，逗号分隔 |
 | `ENABLE_MARKDOWN` | var | 默认 `1`，设 `0` 关闭 Markdown |
+| `IMAGE_API_KEY` | secret | Grsai 图片生成 API key（可选） |
+| `IMAGE_API_BASE` | var | 图片接口节点，默认 `https://grsaiapi.com` |
 
 ### fish-proxy Worker（可选）
 
@@ -189,6 +201,7 @@ node scripts/sync-panels.mjs
 
 ```bash
 curl -H "x-internal-token: $RELAY_TOKEN" https://nocturne.example.com/debug/timing
+curl -H "x-internal-token: $RELAY_TOKEN" https://nocturne.example.com/debug/imagegen
 curl -H "x-internal-token: $RELAY_TOKEN" "https://nocturne.example.com/debug/search?q=test"
 curl -H "x-internal-token: $RELAY_TOKEN" "https://nocturne.example.com/debug/fetch?url=https%3A%2F%2Fexample.com%2F"
 # 发测试邮件

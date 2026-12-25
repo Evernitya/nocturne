@@ -40,7 +40,7 @@
 
 ---
 
-**Nocturne（夜曲）** 是给 QQ 官方机器人 **薇丝珀（Vesper）** 写的聊天内核：会短句连发、有脾气和心情，能看表情包、发表情、发语音、发邮件、查天气热榜、联网搜索，还会在群里认人、记人、偶尔插话。
+**Nocturne（夜曲）** 是给 QQ 官方机器人 **薇丝珀（Vesper）** 写的聊天内核：会短句连发、有脾气和心情，能看表情包、发表情、发语音、画图改图、发邮件、查天气热榜、联网搜索，还会在群里认人、记人、偶尔插话。
 
 整套东西跑在 Cloudflare Workers + D1 上，**不需要自建服务器**；所有工具调用都走 Gemini 官方 `functionDeclarations`，没有自造文本指令。
 
@@ -62,10 +62,11 @@
 | 🎭 **自己的脾气** | 活泼、不老实、一点高冷；每会话心情状态机（平静/开心/难过/委屈/生气…），会影响语气和要不要发语音 |
 | 📚 **会看场合** | 群里多人聊天会标清 `[名字]`，只回复「正在发消息的人」；并发消息不会接错人；回复方式随机直接 / 引用 / @ |
 | 👀 **能读懂图** | 图片附件转 `inline_data` 交给多模态模型 |
+| 🎨 **会画图** | `generate_image` 支持文生图与文+图改图；8 个 GPT Image 模型，比例 / 分辨率（1K/2K/4K）/ 精度（auto→max）档位由模型自选；参考图取当前消息图片；队列异步生成后自动发回 |
 | 🗣️ **能发语音** | Fish Audio 合成 mp3 → QQ 富媒体 JSON 上传 → `msg_type:7` |
 | ✉️ **能发邮件** | QQ 邮箱 SMTP 587 STARTTLS；支持 HTML 内联排版，自动剥 script/事件属性，地址校验、每日上限、防重 |
 | 🧠 **会记人记事** | 滚动对话摘要、长期记忆（按相关性注入）、成员画像、每天一篇小记；后台轻模型从真人原句学习口头禅/句式/梗，自动过滤垃圾信息 |
-| 🔧 **工具齐全** | 14 个官方 function calling 工具：搜索、网页抓取、天气、热榜、语音、邮件、发图、记忆、画像、小记、日志… |
+| 🔧 **工具齐全** | 15 个官方 function calling 工具：搜索、网页抓取、天气、热榜、语音、邮件、发图、记忆、画像、小记、日志… |
 | ⚡ **快且省** | 普通短聊走 `gemini-3.5-flash-lite`（~1s），复杂/情绪/长消息才升 `gemini-4-helium`；429/503 自动冷却并回落 |
 | 🛡️ **有兜底** | Ed25519 验签、事件去重、任务队列 + 每分钟 cron 补跑、D1 原子 batch、限流、日志脱敏、SSRF 防护、图片域名白名单 |
 
@@ -87,7 +88,8 @@
 | `get_hotlist` | 微博 / 百度 / B 站热榜 |
 | `send_voice` | Fish Audio 语音；被要求时 80% 概率发，情绪强烈时也会发 |
 | `send_email` | 收件人由模型决定，支持 HTML 美化；带地址校验/广告拦截/每日上限 |
-| `send_image` | 发图片（域名白名单，可配置 `IMAGE_ALLOW_HOSTS`） |
+| `send_image` | 发已有图片链接（域名白名单，可配置 `IMAGE_ALLOW_HOSTS`） |
+| `generate_image` | 文字生图 / 带当前消息图片做文+图改图；模型、比例、分辨率、精度档位都在工具参数里由模型自己选；生成后自动发到聊天 |
 | `mention_user` | 群里 @ 成员（`<qqbot-at-user>`，Markdown 必需） |
 | `save_memory` / `forget_memory` / `recall_memory` | 主动记住、忘掉、翻旧记忆 |
 | `who_is` | 查群成员画像 |
@@ -204,6 +206,7 @@ nocturne/
 │       ├── external.mjs                 # 天气 / 热榜
 │       ├── email.mjs                    # SMTP over cloudflare:sockets
 │       ├── tts.mjs                      # Fish Audio + QQ 语音上传
+│       ├── imagegen.mjs                 # 图片生成接口 / 档位换算 / 参考图转 base64
 │       ├── life.mjs                     # 每日小记
 │       ├── commands.mjs                 # 指令元数据
 │       ├── directives.mjs / text.mjs    # 文本清洗 / 表情归一化 / 脱敏
@@ -211,7 +214,7 @@ nocturne/
 │   ├── build.mjs                        # 零依赖 ESM 打包成单文件 Worker
 │   ├── deploy.mjs                       # Cloudflare MCP 部署 / 更新 secret
 │   └── sync-panels.mjs                  # 同步 QQ 指令面板
-├── tests/                               # node --test（27 项）
+├── tests/                               # node --test（32 项）
 ```
 
 ## 本地测试

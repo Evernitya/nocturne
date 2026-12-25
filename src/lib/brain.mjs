@@ -10,6 +10,7 @@ import { sendVoice } from './tts.mjs';
 import { sendMail } from './email.mjs';
 import { webSearch, fetchPage } from './search.mjs';
 import { getWeather, getHotlist } from './external.mjs';
+import { generateImage, fetchReferenceImages, pickReferenceAttachments, normalizeImageRequest } from './imagegen.mjs';
 import { COMMANDS } from './commands.mjs';
 import {
   stripMention,
@@ -317,6 +318,45 @@ async function runTool(env, name, args, ctx) {
     } catch (e) {
       return { ok: false, error: truncStr(e.message, 120) };
     }
+  }
+  if (name === 'generate_image') {
+    if (!env.IMAGE_API_KEY) return { ok: false, error: '画图功能还没配置' };
+    const prompt = String(a.prompt || '').trim().slice(0, 1500);
+    if (!prompt) return { ok: false, error: '画面描述为空' };
+    if (!(await store.checkRateLimit(env, `genimg:${ctx.p.authorId}`, 3, 300))) {
+      return { ok: false, error: '画图太频繁了，过几分钟再试' };
+    }
+    const norm = normalizeImageRequest(a);
+    const refs = a.use_reference_image === false ? [] : pickReferenceAttachments(ctx.p.attachments, 3);
+    await store.enqueueJob(
+      env,
+      'image',
+      {
+        chatKey: ctx.p.chatKey,
+        kind: ctx.p.kind,
+        target: ctx.p.target,
+        msgId: ctx.p.msgId,
+        authorId: ctx.p.authorId,
+        prompt,
+        ...norm,
+        images: refs,
+      },
+      0,
+    );
+    ctx.effects.imageGen = true;
+    await store.log(env, 'info', 'imagegen-queue', `${ctx.p.kind}:${ctx.p.target} model=${norm.model} size=${norm.aspectRatio} res=${norm.resolution} q=${norm.quality} refs=${refs.length}`);
+    return {
+      ok: true,
+      status: 'generating',
+      chosen: {
+        model: norm.model,
+        aspectRatio: norm.aspectRatio,
+        resolution: norm.resolution,
+        quality: norm.quality,
+        references: refs.length,
+      },
+      note: '图片生成任务已提交，画好后会直接发到当前聊天；不用再调用 generate_image，先简短回一句让对方等一下。',
+    };
   }
   if (name === 'send_image') {
     const url = String(a.url || '').trim();
@@ -647,7 +687,7 @@ export async function handleReplyJob(env, job) {
     allowVoice,
     memberIds: new Set(members.map((m) => m.openid)),
     mentions: [],
-    effects: { voiceSent: false, mailSent: false, imageSent: false },
+    effects: { voiceSent: false, mailSent: false, imageSent: false, imageGen: false },
   };
 
   const conversation = [...contents];
@@ -688,7 +728,7 @@ export async function handleReplyJob(env, job) {
     await store.log(env, 'error', 'llm-fail', `主备都失败: ${truncStr(e.message, 160)}`);
   }
 
-  if (!finalText && !ctx.effects.voiceSent && !ctx.effects.mailSent) {
+  if (!finalText && !ctx.effects.voiceSent && !ctx.effects.mailSent && !ctx.effects.imageGen) {
     const fallback = '……走神了一下，等会儿再跟我说。';
     await sendMarkdown(env, p.kind, p.target, fallback, p.msgId);
     await store.addMessage(env, { chatKey: p.chatKey, role: 'model', content: fallback });
@@ -749,7 +789,7 @@ export async function handleReplyJob(env, job) {
     env,
     'info',
     'reply',
-    `${p.chatKey} ${usedModel} scene=${cls.scene} mood=${mood.emotion} heavy=${heavy ? 1 : 0}${p.chime ? ' chime=1' : ''} mode=${replyMode} ${Date.now() - started}ms${hasImage ? ' img' : ''}${ctx.effects.voiceSent ? ' voice' : ''}${ctx.effects.mailSent ? ' mail' : ''}`,
+    `${p.chatKey} ${usedModel} scene=${cls.scene} mood=${mood.emotion} heavy=${heavy ? 1 : 0}${p.chime ? ' chime=1' : ''} mode=${replyMode} ${Date.now() - started}ms${hasImage ? ' img' : ''}${ctx.effects.voiceSent ? ' voice' : ''}${ctx.effects.mailSent ? ' mail' : ''}${ctx.effects.imageGen ? ' genimg' : ''}`,
   );
 
   try {
@@ -902,6 +942,30 @@ export async function handleMailJob(env, job) {
   return res;
 }
 
+export async function handleImageJob(env, job) {
+  const p = job.payload || {};
+  if (!p.prompt) return;
+  const t0 = Date.now();
+  const refs = p.images?.length ? await fetchReferenceImages(p.images) : [];
+  const out = await generateImage(env, {
+    prompt: p.prompt,
+    model: p.model,
+    aspectRatio: p.aspectRatio,
+    quality: p.quality,
+    images: refs,
+  });
+  const up = await uploadMedia(env, p.kind, p.target, { fileType: 1, url: out.url });
+  const fileInfo = up?.file_info;
+  if (!fileInfo) throw new Error('上传生成图片失败');
+  await sendMedia(env, p.kind, p.target, fileInfo, p.msgId);
+  await store.log(
+    env,
+    'info',
+    'imagegen',
+    `${p.kind}:${p.target} ${p.model} ${p.aspectRatio} ${p.quality} refs=${refs.length} ${Date.now() - t0}ms credits=${out.credits ?? '?'}`,
+  );
+}
+
 // ---------- 队列执行 ----------
 
 const HANDLERS = {
@@ -909,6 +973,7 @@ const HANDLERS = {
   learn: handleLearnJob,
   voice: handleVoiceJob,
   mail: handleMailJob,
+  image: handleImageJob,
 };
 
 export async function runJobById(env, jobId) {

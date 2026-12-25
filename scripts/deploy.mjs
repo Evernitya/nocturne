@@ -108,6 +108,7 @@ async function deployNocturne() {
     CONTEXT_LIMIT: env.CONTEXT_LIMIT || '60',
     MEMORY_LIMIT: env.MEMORY_LIMIT || '12',
     IMAGE_ALLOW_HOSTS: env.IMAGE_ALLOW_HOSTS || '',
+    IMAGE_API_BASE: env.IMAGE_API_BASE || 'https://grsaiapi.com',
   };
   const secrets = {
     QQ_APPID: env.QQ_APPID || 'pending',
@@ -118,6 +119,7 @@ async function deployNocturne() {
     FISH_VOICE_ID: env.FISH_VOICE_ID || '',
     DEEPSEEK_API_KEY: env.DEEPSEEK_API_KEY || '',
     OWNER_OPENIDS: env.OWNER_OPENIDS || '',
+    IMAGE_API_KEY: env.IMAGE_API_KEY || '',
   };
   const metadata = {
     main_module: 'worker.mjs',
@@ -158,6 +160,7 @@ async function updateSecrets() {
     ['nocturne', 'FISH_VOICE_ID', env.FISH_VOICE_ID],
     ['nocturne', 'OWNER_OPENIDS', env.OWNER_OPENIDS],
     ['nocturne', 'DEEPSEEK_API_KEY', env.DEEPSEEK_API_KEY],
+    ['nocturne', 'IMAGE_API_KEY', env.IMAGE_API_KEY],
     ['fish-proxy', 'FISH_KEY', env.FISH_KEY],
   ];
   const out = [];
