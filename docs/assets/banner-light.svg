@@ -1,23 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" font-family="-apple-system,'PingFang SC','Helvetica Neue',Arial,sans-serif">
-  <rect width="1200" height="280" fill="#FAF8F4"/>
-  <rect x="0" y="0" width="8" height="280" fill="#C96F4A"/>
-  <g stroke="#23211D" stroke-opacity="0.06">
-    <path d="M0 70 H1200 M0 140 H1200 M0 210 H1200"/>
-  </g>
-  <text x="64" y="96" font-size="15" letter-spacing="5" fill="#77716A">QQ OFFICIAL BOT</text>
-  <text x="60" y="170" font-size="88" font-weight="700" letter-spacing="-2" fill="#23211D">Nocturne</text>
-  <text x="64" y="212" font-size="22" fill="#23211D">薇丝珀 <tspan fill="#77716A">/ Vesper</tspan><tspan fill="#77716A"> · 像真实群友一样说话的 QQ 机器人</tspan></text>
+  <rect width="1200" height="280" fill="#FBF9F7"/>
+  <rect x="0" y="0" width="8" height="280" fill="#C98C9F"/>
+  <g stroke="#4A4049" stroke-opacity="0.05"><path d="M0 70 H1200 M0 140 H1200 M0 210 H1200"/></g>
+  <line x1="40" y1="20" x2="37" y2="30" stroke="#B9A6B0" stroke-width="1.2" stroke-linecap="round" opacity="0.12"/><line x1="109" y1="57" x2="105" y2="70" stroke="#B9A6B0" stroke-width="1.2" stroke-linecap="round" opacity="0.17"/><line x1="178" y1="94" x2="173" y2="110" stroke="#B9A6B0" stroke-width="1.2" stroke-linecap="round" opacity="0.22"/><line x1="247" y1="131" x2="241" y2="150" stroke="#B9A6B0" stroke-width="1.2" stroke-linecap="round" opacity="0.12"/><line x1="316" y1="48" x2="313" y2="58" stroke="#B9A6B0" stroke-width="1.2" stroke-linecap="round" opacity="0.17"/><line x1="385" y1="85" x2="381" y2="98" stroke="#B9A6B0" stroke-width="1.2" stroke-linecap="round" opacity="0.22"/><line x1="454" y1="122" x2="449" y2="138" stroke="#B9A6B0" stroke-width="1.2" stroke-linecap="round" opacity="0.12"/><line x1="523" y1="39" x2="517" y2="58" stroke="#B9A6B0" stroke-width="1.2" stroke-linecap="round" opacity="0.17"/><line x1="592" y1="76" x2="589" y2="86" stroke="#B9A6B0" stroke-width="1.2" stroke-linecap="round" opacity="0.22"/><line x1="661" y1="113" x2="657" y2="126" stroke="#B9A6B0" stroke-width="1.2" stroke-linecap="round" opacity="0.12"/><line x1="730" y1="30" x2="725" y2="46" stroke="#B9A6B0" stroke-width="1.2" stroke-linecap="round" opacity="0.17"/><line x1="799" y1="67" x2="793" y2="86" stroke="#B9A6B0" stroke-width="1.2" stroke-linecap="round" opacity="0.22"/><line x1="868" y1="104" x2="865" y2="114" stroke="#B9A6B0" stroke-width="1.2" stroke-linecap="round" opacity="0.12"/><line x1="937" y1="21" x2="933" y2="34" stroke="#B9A6B0" stroke-width="1.2" stroke-linecap="round" opacity="0.17"/><line x1="1006" y1="58" x2="1001" y2="74" stroke="#B9A6B0" stroke-width="1.2" stroke-linecap="round" opacity="0.22"/><line x1="1075" y1="95" x2="1069" y2="114" stroke="#B9A6B0" stroke-width="1.2" stroke-linecap="round" opacity="0.12"/><line x1="1144" y1="132" x2="1141" y2="142" stroke="#B9A6B0" stroke-width="1.2" stroke-linecap="round" opacity="0.17"/><line x1="1213" y1="49" x2="1209" y2="62" stroke="#B9A6B0" stroke-width="1.2" stroke-linecap="round" opacity="0.22"/>
+  <text x="64" y="96" font-size="15" letter-spacing="5" fill="#938790">QQ OFFICIAL BOT</text>
+  <text x="60" y="170" font-size="88" font-weight="700" letter-spacing="-2" fill="#4A4049">Nocturne</text>
+  <text x="64" y="212" font-size="22" fill="#4A4049">薇丝珀 <tspan fill="#938790">/ Vesper</tspan><tspan fill="#938790"> · 像真实群友一样说话的 QQ 机器人</tspan></text>
   <g transform="translate(64,238)">
-    <rect x="0" y="-16" width="208" height="28" rx="14" fill="#C96F4A"/>
-    <text x="104" y="3" font-size="12.5" font-weight="700" letter-spacing="0.6" text-anchor="middle" fill="#FAF8F4">CLOUDFLARE WORKERS + D1</text>
-    <text x="226" y="3" font-size="13" fill="#77716A">GEMINI FUNCTION CALLING · ZERO DEPENDENCIES</text>
+    <rect x="0" y="-16" width="208" height="28" rx="14" fill="#C98C9F"/>
+    <text x="104" y="3" font-size="12.5" font-weight="700" letter-spacing="0.6" text-anchor="middle" fill="#FBF9F7">CLOUDFLARE WORKERS + D1</text>
+    <text x="226" y="3" font-size="13" fill="#938790">GEMINI FUNCTION CALLING · ZERO DEPENDENCIES</text>
   </g>
-  <g transform="translate(980,140)" fill="none" stroke="#23211D" stroke-width="2">
-    <circle cx="0" cy="0" r="64" stroke-opacity="0.22"/>
-    <path d="M8 -34 A44 44 0 1 0 38 14 A36 36 0 0 1 8 -34 Z" fill="#23211D" stroke="none"/>
-    <circle cx="42" cy="-40" r="3.5" fill="#C96F4A" stroke="none"/>
-    <circle cx="58" cy="-10" r="2" fill="#23211D" stroke="none"/>
-    <circle cx="30" cy="52" r="2" fill="#23211D" stroke="none"/>
-    <circle cx="-48" cy="26" r="1.8" fill="#C96F4A" stroke="none"/>
+  <g transform="translate(980,140)" fill="none" stroke="#4A4049" stroke-width="2">
+    <circle cx="0" cy="0" r="64" stroke-opacity="0.2"/>
+    <path d="M8 -34 A44 44 0 1 0 38 14 A36 36 0 0 1 8 -34 Z" fill="#4A4049" stroke="none"/>
+    <circle cx="42" cy="-40" r="3.5" fill="#C98C9F" stroke="none"/>
+    <circle cx="58" cy="-10" r="2" fill="#4A4049" stroke="none"/>
+    <circle cx="30" cy="52" r="2" fill="#4A4049" stroke="none"/>
+    <circle cx="-48" cy="26" r="1.8" fill="#C98C9F" stroke="none"/>
   </g>
 </svg>

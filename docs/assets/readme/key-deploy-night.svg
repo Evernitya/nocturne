@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="212" height="50" viewBox="0 0 212 50" font-family="-apple-system,'PingFang SC','Helvetica Neue',Arial,sans-serif">
-  <rect x="1" y="1" width="210" height="48" rx="12" fill="#F3EFE7"/>
-  <text x="22" y="31" font-size="15" font-weight="700" fill="#151412">部署指南</text>
-  <path d="M176 25 H190 M184 19 L190 25 L184 31" fill="none" stroke="#E08A63" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="1" y="1" width="210" height="48" rx="12" fill="#F1E9EC"/>
+  <text x="22" y="31" font-size="15" font-weight="700" fill="#19171A">部署指南</text>
+  <path d="M176 25 H190 M184 19 L190 25 L184 31" fill="none" stroke="#D9A0B2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

@@ -12,12 +12,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Evernitya/nocturne/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-C96F4A?style=flat-square&labelColor=23211D" alt="license"></a>
-  <a href="https://workers.cloudflare.com/"><img src="https://img.shields.io/badge/Cloudflare-Workers-E8855A?style=flat-square&logo=cloudflare&logoColor=white&labelColor=23211D" alt="Cloudflare Workers"></a>
-  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-24+-5FA04E?style=flat-square&logo=node.js&logoColor=white&labelColor=23211D" alt="Node.js 24+"></a>
-  <a href="https://q.qq.com/"><img src="https://img.shields.io/badge/QQ-官方机器人-4A9ED8?style=flat-square&labelColor=23211D" alt="QQ Official Bot"></a>
-  <a href="https://ai.google.dev/"><img src="https://img.shields.io/badge/Gemini-Function%20Calling-9A86C4?style=flat-square&labelColor=23211D" alt="Gemini"></a>
-  <img src="https://img.shields.io/badge/dependencies-0-77716A?style=flat-square&labelColor=23211D" alt="zero dependencies">
+  <a href="https://github.com/Evernitya/nocturne/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-C98C9F?style=flat-square&labelColor=4A4049" alt="license"></a>
+  <a href="https://workers.cloudflare.com/"><img src="https://img.shields.io/badge/Cloudflare-Workers-E0A37C?style=flat-square&logo=cloudflare&logoColor=white&labelColor=4A4049" alt="Cloudflare Workers"></a>
+  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-24+-6FAE7C?style=flat-square&logo=node.js&logoColor=white&labelColor=4A4049" alt="Node.js 24+"></a>
+  <a href="https://q.qq.com/"><img src="https://img.shields.io/badge/QQ-官方机器人-9FB7D9?style=flat-square&labelColor=4A4049" alt="QQ Official Bot"></a>
+  <a href="https://ai.google.dev/"><img src="https://img.shields.io/badge/Gemini-Function%20Calling-B7A0CF?style=flat-square&labelColor=4A4049" alt="Gemini"></a>
+  <img src="https://img.shields.io/badge/dependencies-0-938790?style=flat-square&labelColor=4A4049" alt="zero dependencies">
 </p>
 
 <p align="center">
