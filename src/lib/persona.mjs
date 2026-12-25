@@ -126,6 +126,7 @@ export function buildSystemPrompt({
       '工具调用对用户不可见；不要编造工具结果，也不要假装发了语音或邮件。',
     ].join('\n'),
   );
+  if (scene === '要画图') parts.push('对方在要你画图或改图：必须调用 generate_image 工具（不要只口头答应，也不要自己编结果）；当前消息里的图片会自动作为参考图。');
   if (requestVoice) parts.push('对方想听语音：如果此刻合适，就调用 send_voice 发一条（也可以顺便回一句文字）。');
   return parts.join('\n\n');
 }

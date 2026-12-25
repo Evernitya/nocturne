@@ -12,6 +12,8 @@ test('classifyFast 场景识别', () => {
   assert.equal(classifyFast({ text: '给 a@b.com 发邮件' }).scene, '要邮件');
   assert.equal(classifyFast({ text: '[图片]', hasImage: true }).scene, '发图');
   assert.equal(classifyFast({ text: '帮我画一张雨夜里的猫' }).scene, '要画图');
+  assert.equal(classifyFast({ text: '给雨中的猫娘换个圣诞帽吧' }).scene, '要画图');
+  assert.equal(classifyFast({ text: '你会画图吗' }).scene, '闲聊');
 });
 
 test('shouldUseHeavy 路由', () => {

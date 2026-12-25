@@ -1,4 +1,4 @@
-// Gemini 中转调用（gemini.example.com），支持官方 function calling
+// Gemini 中转调用（gemini.lyxowo.top），支持官方 function calling
 
 export class GeminiError extends Error {
   constructor(message, status = 0) {
@@ -46,16 +46,17 @@ export async function generate({
   maxOutputTokens = 1024,
   temperature = 0.95,
   thinkingLevel,
+  toolConfig,
   responseMimeType,
   timeoutMs = 25000,
 }) {
-  const base = (env.RELAY_URL || 'https://gemini.example.com').replace(/\/+$/, '');
+  const base = (env.RELAY_URL || 'https://gemini.lyxowo.top').replace(/\/+$/, '');
   const url = `${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const body = { contents };
   if (system) body.systemInstruction = { parts: [{ text: system }] };
   if (tools.length) {
     body.tools = [{ functionDeclarations: tools }];
-    body.toolConfig = { functionCallingConfig: { mode: 'AUTO' } };
+    body.toolConfig = toolConfig || { functionCallingConfig: { mode: 'AUTO' } };
   }
   const gen = { temperature, maxOutputTokens };
   if (thinkingLevel && !isLiteModel(model)) gen.thinkingConfig = { thinkingLevel };

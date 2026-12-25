@@ -541,7 +541,7 @@ function nextQuotaResetMs() {
   return reset.getTime();
 }
 
-async function callModelRouted(env, { contents, tools, system, heavy }) {
+async function callModelRouted(env, { contents, tools, system, heavy, toolConfig }) {
   const c = cfg(env);
   const mode = env.MODEL_MODE || 'auto';
   let cooldownUntil = 0;
@@ -559,6 +559,7 @@ async function callModelRouted(env, { contents, tools, system, heavy }) {
         system,
         contents,
         tools,
+        toolConfig,
         maxOutputTokens: 1200,
         temperature: 0.95,
         thinkingLevel: c.mainThinking,
@@ -580,6 +581,7 @@ async function callModelRouted(env, { contents, tools, system, heavy }) {
     system,
     contents,
     tools,
+    toolConfig,
     maxOutputTokens: 900,
     temperature: 0.95,
     timeoutMs: Number(env.LIGHT_TIMEOUT_MS) || 9000,
@@ -709,7 +711,11 @@ export async function handleReplyJob(env, job) {
 
   try {
     for (let round = 0; round < 4; round++) {
-      const { out, model } = await callModelRouted(env, { contents: conversation, tools, system, heavy });
+      const forceDraw = round === 0 && cls.scene === '要画图' && !ctx.effects.imageGen;
+      const toolConfig = forceDraw
+        ? { functionCallingConfig: { mode: 'ANY', allowedFunctionNames: ['generate_image'] } }
+        : undefined;
+      const { out, model } = await callModelRouted(env, { contents: conversation, tools, system, heavy, toolConfig });
       usedModel = model;
       if (out.text) finalText = out.text;
       if (!out.functionCalls.length) break;
