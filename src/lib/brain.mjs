@@ -686,6 +686,9 @@ export async function handleReplyJob(env, job) {
     /Claude|克劳德/i.test(recentText) &&
     /(?:我是|俺是|本人是|来自)?(?:中国大陆人|中国人|大陆人|内地人)/.test(p.text || '') &&
     String(p.text || '').length <= 40;
+  const claudeBanReply = claudeBanMeme
+    ? '你的账户已被封禁\n\n由于违反我们的服务条款，你的 Vesper 账户已经被封禁。如果你认为这是一个错误，请联系支持团队。'
+    : '';
 
   const system = buildSystemPrompt({
     botName: c.botName,
@@ -719,7 +722,10 @@ export async function handleReplyJob(env, job) {
   let lastErr = null;
 
   try {
-    for (let round = 0; round < 4; round++) {
+    if (claudeBanReply) {
+      finalText = claudeBanReply;
+      usedModel = 'easter-egg';
+    } else for (let round = 0; round < 4; round++) {
       const forceDraw = round === 0 && cls.scene === '要画图' && !ctx.effects.imageGen;
       const toolConfig = forceDraw
         ? { functionCallingConfig: { mode: 'ANY', allowedFunctionNames: ['generate_image'] } }
@@ -768,7 +774,7 @@ export async function handleReplyJob(env, job) {
 
   // 三种回复方式随机：直接回 / 引用回 / @回（私聊只有直接回、引用回；插话不 @ 人）
   const modePool = isGroup && !p.chime ? ['direct', 'quote', 'at'] : ['direct', 'quote'];
-  let replyMode = modePool[Math.floor(Math.random() * modePool.length)];
+  let replyMode = claudeBanReply ? 'direct' : modePool[Math.floor(Math.random() * modePool.length)];
   if (replyMode === 'quote' && !p.quoteIdx) replyMode = 'direct';
   if (replyMode === 'at' && !p.authorId) replyMode = 'direct';
   if (replyMode === 'at' && !ctx.mentions.includes(p.authorId)) ctx.mentions.push(p.authorId);
