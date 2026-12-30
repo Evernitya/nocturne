@@ -214,7 +214,7 @@ nocturne/
 │   ├── build.mjs                        # 零依赖 ESM 打包成单文件 Worker
 │   ├── deploy.mjs                       # Cloudflare MCP 部署 / 更新 secret
 │   └── sync-panels.mjs                  # 同步 QQ 指令面板
-├── tests/                               # node --test（32 项）
+├── tests/                               # node --test（35 项）
 ```
 
 ## 本地测试

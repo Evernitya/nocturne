@@ -20,6 +20,8 @@ import {
   isJunk,
   isGenericChatter,
   isAllowedImageHost,
+  isLearnedStyleCandidate,
+  isLearnableMemory,
   isValidEmail,
   sanitizeLog,
   formatNowCST,
@@ -28,7 +30,7 @@ import {
 } from './text.mjs';
 
 const STYLE_CATEGORIES = new Set(['口头禅', '句式', '语气词', '梗', '黑话', '称呼']);
-const SUMMARY_SYSTEM = '你是聊天摘要助手。把旧摘要和一段新聊天合并成 150 字以内的中文摘要：只保留重要事实、关系变化、约定、偏好和情绪走向，去掉寒暄和垃圾信息。只输出摘要正文。';
+const SUMMARY_SYSTEM = '你是聊天摘要助手。把旧摘要和一段新聊天合并成 150 字以内的中文摘要：只保留稳定的关系、偏好、约定、重要事件和当前话题走向；忽略刷屏、寒暄、一次性命令、工具调用细节和临时故障。只输出摘要正文。';
 
 function cfg(env) {
   return {
@@ -679,6 +681,12 @@ export async function handleReplyJob(env, job) {
   if (allowVoice) tools.push(TOOL_DECLS.send_voice);
   if (isGroup && !p.chime) tools.push(TOOL_DECLS.mention_user);
 
+  const recentText = [...historyRows.slice(-10), { content: p.text || '' }].map((r) => String(r.content || '')).join('\n');
+  const claudeBanMeme =
+    /Claude|克劳德/i.test(recentText) &&
+    /(?:我是|俺是|本人是|来自)?(?:中国大陆人|中国人|大陆人|内地人)/.test(p.text || '') &&
+    String(p.text || '').length <= 40;
+
   const system = buildSystemPrompt({
     botName: c.botName,
     isGroup,
@@ -694,6 +702,7 @@ export async function handleReplyJob(env, job) {
     memories,
     members,
     requestVoice: cls.want_voice && allowVoice,
+    easterEgg: claudeBanMeme ? 'claude-ban' : '',
   });
 
   const ctx = {
@@ -867,7 +876,7 @@ export async function handleLearnJob(env, job) {
     for (const s of styles) {
       if (!s || !STYLE_CATEGORIES.has(s.category)) continue;
       const content = stripMention(s.content || '').trim();
-      if (!content || content.length < 2 || content.length > 30 || content.startsWith('/') || isJunk(content) || isGenericChatter(content)) continue;
+      if (!content || content.startsWith('/') || isJunk(content) || isGenericChatter(content) || !isLearnedStyleCandidate(content)) continue;
       const cc = compact(content);
       // 必须真的在真人消息里出现过，防止模型把机器人自己的话或幻觉当口头禅
       const hit = userRows.find((r) => compact(r.content).includes(cc));
@@ -880,7 +889,7 @@ export async function handleLearnJob(env, job) {
     let memAdded = 0;
     for (const m of memories) {
       const text = String(m || '').trim();
-      if (text && text.length <= 160 && !isJunk(text) && (await store.addMemory(env, chatKey, text))) memAdded++;
+      if (text && !isJunk(text) && isLearnableMemory(text) && (await store.addMemory(env, chatKey, text))) memAdded++;
     }
     if (memAdded) await store.pruneMemories(env, chatKey, 50);
     const profiles = Array.isArray(analysis.profiles) ? analysis.profiles.slice(0, 5) : [];

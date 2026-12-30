@@ -40,4 +40,11 @@ test('buildSystemPrompt 注入人设/情绪/风格/记忆/工具说明', () => {
   assert.ok(s.includes('对方喜欢猫'));
   assert.ok(s.includes('send_voice'));
   assert.ok(s.includes('u1'));
+  assert.ok(!s.includes('封禁'));
+});
+
+test('buildSystemPrompt 注入 Claude 封号彩蛋', () => {
+  const s = buildSystemPrompt({ isGroup: true, scene: '闲聊', easterEgg: 'claude-ban' });
+  assert.ok(s.includes('封禁'));
+  assert.ok(s.includes('Claude'));
 });

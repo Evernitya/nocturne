@@ -79,6 +79,28 @@ export function isGenericChatter(text) {
   return /^(你好|您好|在吗|在不|晚安|早安|早上好|下午好|晚上好|哈哈+|哈哈哈+|笑死|好的?|嗯+|哦+|发个语音|你在干嘛|干嘛|可以|对|行)[?？!！。.~…、]*$/.test(t);
 }
 
+/** 学到的表达过滤：只允许脱离任务也能复用的短口头习惯 */
+export function isLearnedStyleCandidate(text) {
+  const t = String(text || '').trim();
+  if (!t || t.length < 2 || t.length > 12) return false;
+  if (/[A-Za-z]{2,}|\d/.test(t)) return false;
+  if (/^(我是|我叫|我来自|我在|本人是)/.test(t)) return false;
+  if (/(帮我|给我|替我|请你|麻烦你|工具|联网|搜索|生成|画|改图|生图|语音|邮件|图片|照片|猫娘|萝莉|圣诞|路线图|跨年|模仿|测试|功能)/.test(t)) return false;
+  if (/^(帮我|给我|替我|请你|麻烦|把|将|让|叫|发个|发条|生成|画)/.test(t)) return false;
+  if (/[?？]$/.test(t) && t.length > 4) return false;
+  return true;
+}
+
+/** 长期记忆过滤：排除一次性命令/请求和测试 */
+export function isLearnableMemory(text) {
+  const t = String(text || '').trim();
+  if (!t || t.length < 4 || t.length > 120) return false;
+  if (/^(用户|对方|群友|他|她)?(让|叫|请|要求|命令|请求|找)/.test(t) && /(薇丝珀|Vesper|机器人|你)/i.test(t)) return false;
+  if (/(让|叫|请|要求|命令|找).{0,6}(薇丝珀|Vesper|你|机器人).{0,12}(画|生成|做|发|改|查|搜|写|P|拍|模仿|换)/i.test(t)) return false;
+  if (/测试|试试|这个功能|工具|生图|画图|跨年路线图/.test(t)) return false;
+  return true;
+}
+
 import { isSafeUrl } from './search.mjs';
 
 const DEFAULT_IMAGE_HOSTS = [

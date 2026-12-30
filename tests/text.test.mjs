@@ -14,6 +14,8 @@ import {
   formatNowCST,
   isGenericChatter,
   isAllowedImageHost,
+  isLearnedStyleCandidate,
+  isLearnableMemory,
 } from '../src/lib/text.mjs';
 
 test('stripMention 去掉 @ 标签', () => {
@@ -98,4 +100,25 @@ test('isAllowedImageHost 域名白名单', () => {
   assert.equal(isAllowedImageHost('https://evil.example.com/a.png'), false);
   assert.equal(isAllowedImageHost('http://127.0.0.1/a.png'), false);
   assert.equal(isAllowedImageHost('https://evil.example.com/a.png', 'example.com'), true);
+});
+
+
+test('学习过滤：只留真实可复用的口头习惯', () => {
+  assert.equal(isLearnedStyleCandidate('哈？'), true);
+  assert.equal(isLearnedStyleCandidate('别呀'), true);
+  assert.equal(isLearnedStyleCandidate('难绷这机器人'), true);
+  assert.equal(isLearnedStyleCandidate('画个白毛萝莉'), false);
+  assert.equal(isLearnedStyleCandidate('生图工具给图中的猫娘换一个圣诞帽子'), false);
+  assert.equal(isLearnedStyleCandidate('你用工具了吗？'), false);
+  assert.equal(isLearnedStyleCandidate('我是中国大陆人'), false);
+  assert.equal(isLearnedStyleCandidate('模仿一下Claude'), false);
+  assert.equal(isLearnedStyleCandidate('生成一个Roblox跨年路线图 允许联网搜索查询资料'), false);
+});
+
+test('记忆过滤：排除一次性命令和测试', () => {
+  assert.equal(isLearnableMemory('Evernity喜欢雨夜和白猫'), true);
+  assert.equal(isLearnableMemory('用户让薇丝珀生成Roblox跨年路线图'), false);
+  assert.equal(isLearnableMemory('Evernity让薇丝珀画一个白毛猫娘'), false);
+  assert.equal(isLearnableMemory('用户让薇丝珀画一个白毛萝莉'), false);
+  assert.equal(isLearnableMemory('测试生图工具'), false);
 });
