@@ -49,15 +49,24 @@ export function isSafeUrl(input) {
   const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
   if (!host || host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')) return false;
   if (host === 'metadata.google.internal') return false;
-  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) {
-    const [a, b] = host.split('.').map(Number);
-    if (a === 10 || a === 127 || a === 0) return false;
-    if (a === 169 && b === 254) return false;
-    if (a === 172 && b >= 16 && b <= 31) return false;
-    if (a === 192 && b === 168) return false;
-    if (a === 100 && b >= 64 && b <= 127) return false;
+  // URL normalizes alternate IPv4 spellings (decimal/octal/hex) to dotted form.
+  // Reject IPv6 literals entirely: classifying all special-purpose and mapped
+  // ranges safely is error-prone, and page fetching does not need literal IPs.
+  if (host.includes(':')) return false;
+  if (/^\d+(\.\d+){3}$/.test(host)) {
+    const octets = host.split('.').map(Number);
+    if (octets.some((x) => !Number.isInteger(x) || x < 0 || x > 255)) return false;
+    const [a, b, c] = octets;
+    if (
+      a === 0 || a === 10 || a === 127 || a >= 224 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && ((b === 0 && (c === 0 || c === 2)) || (b === 88 && c === 99) || b === 168)) ||
+      (a === 198 && ((b === 18 || b === 19) || (b === 51 && c === 100))) ||
+      (a === 203 && b === 0 && c === 113)
+    ) return false;
   }
-  if (host === '::1' || host.startsWith('fc') || host.startsWith('fd') || host.startsWith('fe80')) return false;
   return true;
 }
 

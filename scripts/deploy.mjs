@@ -61,13 +61,15 @@ function build() {
 }
 
 async function deployFish() {
+  const missing = ['FISH_PROXY_TOKEN', 'FISH_KEY'].filter((name) => !env[name]);
+  if (missing.length) throw new Error(`部署 fish-proxy 缺少必需密钥：${missing.join(', ')}`);
   const code = fs.readFileSync(path.join(ROOT, 'dist/fish-proxy.mjs'), 'utf8');
   const metadata = {
     main_module: 'fish-proxy.mjs',
     compatibility_date: '2026-11-01',
     bindings: [
-      { type: 'secret_text', name: 'PROXY_TOKEN', text: env.FISH_PROXY_TOKEN || 'pending' },
-      { type: 'secret_text', name: 'FISH_KEY', text: env.FISH_KEY || 'pending' },
+      { type: 'secret_text', name: 'PROXY_TOKEN', text: env.FISH_PROXY_TOKEN },
+      { type: 'secret_text', name: 'FISH_KEY', text: env.FISH_KEY },
     ],
   };
   const script = `
@@ -89,6 +91,8 @@ async () => {
 }
 
 async function deployNocturne() {
+  const missing = ['RELAY_TOKEN', 'QQ_APPID', 'QQ_SECRET'].filter((name) => !env[name]);
+  if (missing.length) throw new Error(`部署 nocturne 缺少必需密钥：${missing.join(', ')}`);
   const code = fs.readFileSync(path.join(ROOT, 'dist/worker.mjs'), 'utf8');
   const vars = {
     RELAY_URL: env.RELAY_URL || 'https://gemini.example.com',
@@ -111,11 +115,11 @@ async function deployNocturne() {
     IMAGE_API_BASE: env.IMAGE_API_BASE || 'https://grsaiapi.com',
   };
   const secrets = {
-    QQ_APPID: env.QQ_APPID || 'pending',
-    QQ_SECRET: env.QQ_SECRET || 'pending',
-    RELAY_TOKEN: env.RELAY_TOKEN || 'pending',
-    SMTP_PASS: env.SMTP_PASS || 'pending',
-    FISH_PROXY_TOKEN: env.FISH_PROXY_TOKEN || 'pending',
+    QQ_APPID: env.QQ_APPID,
+    QQ_SECRET: env.QQ_SECRET,
+    RELAY_TOKEN: env.RELAY_TOKEN,
+    SMTP_PASS: env.SMTP_PASS || '',
+    FISH_PROXY_TOKEN: env.FISH_PROXY_TOKEN || '',
     FISH_VOICE_ID: env.FISH_VOICE_ID || '',
     DEEPSEEK_API_KEY: env.DEEPSEEK_API_KEY || '',
     OWNER_OPENIDS: env.OWNER_OPENIDS || '',
