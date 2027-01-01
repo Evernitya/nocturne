@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nocturne — 薇丝珀 Vesper · QQ 官方机器人</title>
+<meta name="description" content="Nocturne（夜曲）是给 QQ 官方机器人薇丝珀写的聊天内核：像真实群友一样说话，能看图、画图、发语音、发邮件、搜索和记人。跑在 Cloudflare Workers + D1 上。">
+<meta property="og:title" content="Nocturne — 薇丝珀 Vesper">
+<meta property="og:description" content="像真实群友一样说话的 QQ 官方机器人。Cloudflare Workers + D1 · Gemini Function Calling · 零依赖。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFFBF7'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23E27D9E' stroke-width='2'/%3E%3Cpath d='M38 18a16 16 0 1 0 8 24 13 13 0 0 1-8-24Z' fill='%23453842'/%3E%3Ccircle cx='45' cy='24' r='2.5' fill='%23E27D9E'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #FFFBF7;
+    --card: #FFFFFF;
+    --ink: #453842;
+    --muted: #8B7684;
+    --faint: #B5A1AC;
+    --line: #F0E1E8;
+    --accent: #E27D9E;
+    --accent-ink: #FFFFFF;
+    --soft: #FFF0F5;
+    --chip: #FDF2F6;
+    --code-bg: #241C2B;
+    --code-ink: #FCEFF5;
+    --code-muted: #BEA5B4;
+    --nav-bg: rgba(255, 251, 247, 0.86);
+    --serif: Georgia, 'Songti SC', STSong, 'Noto Serif SC', 'Noto Serif CJK SC', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1B1520;
+      --card: #251D2B;
+      --ink: #FCEFF5;
+      --muted: #BEA5B4;
+      --faint: #8A7282;
+      --line: #382B40;
+      --accent: #F2A0BC;
+      --accent-ink: #2A1A24;
+      --soft: #33243A;
+      --chip: #2F2437;
+      --code-bg: #151019;
+      --code-ink: #FCEFF5;
+      --code-muted: #BEA5B4;
+      --nav-bg: rgba(27, 21, 32, 0.86);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; height: auto; display: block; }
+  .wrap { width: min(1080px, 100% - 48px); margin: 0 auto; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Nav */
+  .nav {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--nav-bg);
+    backdrop-filter: saturate(1.4) blur(12px);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner { display: flex; align-items: center; gap: 24px; height: 58px; }
+  .brand { font-family: var(--serif); font-weight: 700; font-size: 19px; letter-spacing: .01em; display: flex; align-items: center; gap: 9px; }
+  .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: none; }
+  .nav-links { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 14px; color: var(--muted); }
+  .nav-links a { transition: color .18s ease; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-cta {
+    color: var(--ink); border: 1px solid var(--line); border-radius: 999px;
+    padding: 6px 14px; font-size: 13px; background: var(--card);
+    transition: border-color .18s ease, color .18s ease;
+  }
+  .nav-cta:hover { border-color: var(--accent); color: var(--accent); }
+  @media (max-width: 720px) {
+    .nav-links a:not(.nav-cta) { display: none; }
+  }
+
+  /* Hero */
+  .hero { padding: 56px 0 64px; }
+  .hero-banner {
+    border-radius: 22px; overflow: hidden; border: 1px solid var(--line);
+    background: var(--card);
+  }
+  .hero-banner picture, .hero-banner img { width: 100%; }
+  .hero-copy { padding-top: 40px; max-width: 760px; }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600; margin: 0 0 12px;
+  }
+  h1 {
+    font-family: var(--serif); font-weight: 700;
+    font-size: clamp(30px, 5vw, 46px); line-height: 1.25; letter-spacing: -0.01em;
+    margin: 0 0 18px;
+  }
+  .hero-lede { font-size: clamp(15.5px, 2vw, 17.5px); color: var(--muted); margin: 0 0 30px; max-width: 660px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 10px 20px; border-radius: 999px; font-size: 14.5px; font-weight: 500;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    transition: transform .16s ease, border-color .18s ease, background .18s ease, color .18s ease;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.primary:hover { filter: brightness(1.03); }
+  .btn svg { width: 16px; height: 16px; }
+
+  .meta {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+    margin-top: 46px; border-top: 1px solid var(--line);
+  }
+  .meta div { padding: 18px 18px 0 0; }
+  .meta dt { font-size: 12px; color: var(--faint); letter-spacing: .04em; margin: 0 0 4px; }
+  .meta dd { margin: 0; font-size: 14.5px; font-family: var(--serif); }
+  @media (max-width: 680px) {
+    .meta { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* Sections */
+  section { padding: 76px 0; }
+  section + section { border-top: 1px solid var(--line); }
+  .sec-head { margin-bottom: 34px; max-width: 640px; }
+  .sec-head h2 {
+    font-family: var(--serif); font-size: clamp(24px, 3.2vw, 32px);
+    line-height: 1.3; margin: 0 0 10px; letter-spacing: -0.01em;
+  }
+  .sec-head p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  /* Features */
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 22px 22px 24px;
+    transition: transform .2s ease, border-color .2s ease;
+  }
+  .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .card-icon {
+    width: 36px; height: 36px; border-radius: 11px; background: var(--soft);
+    display: grid; place-items: center; margin-bottom: 15px; color: var(--accent);
+  }
+  .card-icon svg { width: 19px; height: 19px; }
+  .card h3 { font-family: var(--serif); font-size: 17px; margin: 0 0 8px; line-height: 1.4; }
+  .card p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.72; }
+  @media (max-width: 960px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+
+  /* Tools */
+  .tools { display: flex; flex-wrap: wrap; gap: 9px; }
+  .tool {
+    font-family: var(--mono); font-size: 12.5px; color: var(--ink);
+    background: var(--chip); border: 1px solid var(--line);
+    border-radius: 999px; padding: 7px 13px;
+    transition: border-color .18s ease, color .18s ease;
+  }
+  .tool:hover { border-color: var(--accent); color: var(--accent); }
+  .tool-note { margin: 20px 0 0; font-size: 13px; color: var(--faint); }
+
+  /* Flow */
+  .figure {
+    margin: 0; border: 1px solid var(--line); border-radius: 20px;
+    overflow: hidden; background: var(--card);
+  }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 26px; }
+  .step .n { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .step h3 { font-family: var(--serif); font-size: 16px; margin: 6px 0 5px; }
+  .step p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+  @media (max-width: 720px) { .steps { grid-template-columns: 1fr; gap: 16px; } }
+
+  /* Quickstart */
+  .quick { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 26px; align-items: start; }
+  .code {
+    position: relative; margin: 0; background: var(--code-bg); color: var(--code-ink);
+    border: 1px solid var(--line); border-radius: 18px; padding: 22px 22px;
+    overflow-x: auto; font-family: var(--mono); font-size: 12.8px; line-height: 1.85;
+  }
+  .code .c { color: var(--code-muted); }
+  .code .a { color: var(--accent); }
+  .copy {
+    position: absolute; top: 12px; right: 12px;
+    font-family: var(--sans); font-size: 12px; color: var(--code-muted);
+    background: transparent; border: 1px solid var(--line); border-radius: 999px;
+    padding: 4px 10px; cursor: pointer; transition: color .18s ease, border-color .18s ease;
+  }
+  .copy:hover { color: var(--code-ink); border-color: var(--accent); }
+  .quick-side p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+  .doc-links { display: flex; flex-direction: column; gap: 10px; }
+  .doc-link {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    border: 1px solid var(--line); border-radius: 14px; padding: 13px 16px;
+    background: var(--card); font-size: 14px;
+    transition: border-color .18s ease, transform .16s ease;
+  }
+  .doc-link:hover { border-color: var(--accent); transform: translateX(2px); }
+  .doc-link span { color: var(--faint); font-size: 12px; }
+  @media (max-width: 820px) { .quick { grid-template-columns: 1fr; } }
+
+  /* Footer */
+  footer { border-top: 1px solid var(--line); padding: 40px 0 48px; }
+  .foot { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .foot a { transition: color .18s ease; }
+  .foot a:hover { color: var(--accent); }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 18px; }
+
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top"><span class="brand-dot" aria-hidden="true"></span>Nocturne</a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#features">特性</a>
+      <a href="#tools">工具</a>
+      <a href="#flow">工作方式</a>
+      <a href="#start">开始使用</a>
+      <a class="nav-cta" href="https://github.com/EvernityStudio/nocturne" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-banner">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+          <img src="assets/banner-light.svg" alt="Nocturne — 薇丝珀 Vesper，QQ 官方机器人" width="1200" height="280">
+        </picture>
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow">夜曲 · 薇丝珀 Vesper</p>
+        <h1><span class="sr-only">Nocturne — </span>像真实群友一样说话的 QQ 官方机器人</h1>
+        <p class="hero-lede">
+          Nocturne 是给 QQ 官方机器人薇丝珀写的聊天内核：短句连发、有自己的脾气和心情，能看表情包、画图、发语音、发邮件，查天气热榜、联网搜索，还会在群里认人、记人、偶尔插话。整套跑在 Cloudflare Workers + D1 上，不需要自建服务器。
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/EvernityStudio/nocturne" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6"/><path d="M16 6l6 6-6 6"/></svg>
+            查看源码
+          </a>
+          <a class="btn" href="https://github.com/EvernityStudio/nocturne/blob/main/docs/deploy.md" target="_blank" rel="noopener">部署指南</a>
+          <a class="btn" href="https://github.com/EvernityStudio/nocturne/blob/main/docs/usage.md" target="_blank" rel="noopener">使用文档</a>
+        </div>
+        <dl class="meta">
+          <div><dt>运行环境</dt><dd>Cloudflare Workers + D1</dd></div>
+          <div><dt>模型调用</dt><dd>Gemini Function Calling</dd></div>
+          <div><dt>依赖</dt><dd>零 npm 依赖</dd></div>
+          <div><dt>协议</dt><dd>MIT 开源</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Features</p>
+        <h2>不只是接话</h2>
+        <p>从说话方式到情绪、记忆和工具调用，按一个真实群友的习惯来设计。</p>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg></div>
+          <h3>像人说话</h3>
+          <p>短句、口语、默认不写句号；想多说就换行拆成多条单独发，不说客服腔和「作为 AI」。</p>
+        </article>
+        <article class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg></div>
+          <h3>自己的脾气</h3>
+          <p>活泼、不老实、一点高冷。每个会话有心情状态机，会影响语气和要不要发语音。</p>
+        </article>
+        <article class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-4 3.8-5.5 6.5-5.5s5.5 1.5 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2 .3 3.8 1.6 4.5 4.5"/></svg></div>
+          <h3>会看场合</h3>
+          <p>群里多人聊天会标清发言人，只回复「正在发消息的人」；回复随机用直接、引用或 @。</p>
+        </article>
+        <article class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="M4 17l5-4.5 3.5 3 3-2.5L20 17"/></svg></div>
+          <h3>能看图，也会画图</h3>
+          <p>图片附件交给多模态模型理解；支持文生图和带参考图的改图，模型、比例、分辨率由模型自选。</p>
+        </article>
+        <article class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></div>
+          <h3>能发语音和邮件</h3>
+          <p>Fish Audio 合成语音并通过 QQ 富媒体发送；也可以通过 QQ 邮箱 SMTP 发信，支持 HTML 排版。</p>
+        </article>
+        <article class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v16l-8-4-8 4V5a2 2 0 0 1 2-2Z"/></svg></div>
+          <h3>会记人记事</h3>
+          <p>滚动对话摘要、长期记忆、成员画像、每天一篇小记；后台还会从真人原句学口头禅和梗。</p>
+        </article>
+        <article class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></div>
+          <h3>快且省</h3>
+          <p>普通短聊走轻量模型，复杂、情绪或长消息才升级；遇到 429 / 503 自动冷却并回落。</p>
+        </article>
+        <article class="card">
+          <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6L12 3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></div>
+          <h3>有兜底</h3>
+          <p>Ed25519 验签、事件去重、任务队列补跑、D1 原子 batch、限流、日志脱敏与 SSRF 防护。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="tools">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Function Calling</p>
+        <h2>对话即调用</h2>
+        <p>15 个工具全部走 Gemini 官方 functionDeclarations，正常聊天描述需求就行，不是斜杠命令。</p>
+      </div>
+      <div class="tools">
+        <span class="tool">web_search</span>
+        <span class="tool">web_fetch</span>
+        <span class="tool">get_weather</span>
+        <span class="tool">get_hotlist</span>
+        <span class="tool">send_voice</span>
+        <span class="tool">send_email</span>
+        <span class="tool">send_image</span>
+        <span class="tool">generate_image</span>
+        <span class="tool">mention_user</span>
+        <span class="tool">save_memory</span>
+        <span class="tool">forget_memory</span>
+        <span class="tool">recall_memory</span>
+        <span class="tool">who_is</span>
+        <span class="tool">read_diary</span>
+        <span class="tool">read_logs</span>
+      </div>
+      <p class="tool-note">另有 /help、/clear、/compact、/summary、/context、/clearmood、/ping、/whoami、/stats、/logs 等指令。</p>
+    </div>
+  </section>
+
+  <section id="flow">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">How it works</p>
+        <h2>一条消息进来之后</h2>
+        <p>Webhook 验签落库，回复 Job 负责选模型和调用工具，后台再慢慢学语气、记忆和画像。</p>
+      </div>
+      <figure class="figure">
+        <img src="assets/preview.svg" alt="Nocturne 群聊与处理流程示意" width="1100" height="600" loading="lazy">
+      </figure>
+      <div class="steps">
+        <div class="step">
+          <div class="n">01</div>
+          <h3>接收 · 落库</h3>
+          <p>Ed25519 验签、事件去重，一次 D1 batch 写入画像、消息、任务与日志，然后立即进入处理。</p>
+        </div>
+        <div class="step">
+          <div class="n">02</div>
+          <h3>回复 · 调用</h3>
+          <p>按消息复杂度与情绪选模型，走官方 function calling 多轮循环，最后随机用直接、引用或 @ 的方式发送。</p>
+        </div>
+        <div class="step">
+          <div class="n">03</div>
+          <h3>学习 · 后台</h3>
+          <p>轻量模型只从真人原句提取语气、记忆和画像，滚动摘要定期合并，不污染对话本身。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Quick start</p>
+        <h2>五分钟部署</h2>
+        <p>需要 Cloudflare 账号、QQ 开放平台的机器人凭据，以及 Gemini 等服务的 API Key；具体步骤见部署指南。</p>
+      </div>
+      <div class="quick">
+        <pre class="code" id="code"><button class="copy" type="button" data-copy="#code-text">复制</button><code id="code-text"><span class="c"># 1. 建 D1 并建表</span>
+wrangler d1 create nocturne
+wrangler d1 execute nocturne --remote --file=schema.sql
+
+<span class="c"># 2. 填 wrangler.toml 的 database_id，配置 secret</span>
+wrangler secret put QQ_APPID
+wrangler secret put QQ_SECRET
+wrangler secret put RELAY_TOKEN
+
+<span class="c"># 3. 部署并同步 QQ 指令面板</span>
+wrangler deploy
+node scripts/sync-panels.mjs</code></pre>
+        <div class="quick-side">
+          <p>开源在 GitHub，欢迎查看源码、提 issue 或自己部署一只。完整变量表、Fish 语音反代与排查步骤都在文档里。</p>
+          <div class="doc-links">
+            <a class="doc-link" href="https://github.com/EvernityStudio/nocturne/blob/main/docs/deploy.md" target="_blank" rel="noopener">部署指南 <span>deploy.md</span></a>
+            <a class="doc-link" href="https://github.com/EvernityStudio/nocturne/blob/main/docs/usage.md" target="_blank" rel="noopener">使用文档 <span>usage.md</span></a>
+            <a class="doc-link" href="https://github.com/EvernityStudio/nocturne" target="_blank" rel="noopener">GitHub 仓库 <span>MIT License</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>© 2026 Evernity Studio · Nocturne（夜曲）· 薇丝珀 Vesper</div>
+    <div class="foot-links">
+      <a href="https://github.com/EvernityStudio/nocturne" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/EvernityStudio/nocturne/issues" target="_blank" rel="noopener">Issues</a>
+      <a href="https://github.com/EvernityStudio/nocturne/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      <a href="https://github.com/EvernityStudio" target="_blank" rel="noopener">Evernity Studio</a>
+      <a href="mailto:evernitya@gmail.com">evernitya@gmail.com</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var el = document.querySelector(btn.dataset.copy);
+      if (!el) return;
+      var text = el.innerText;
+      var done = function () {
+        btn.textContent = '已复制';
+        setTimeout(function () { btn.textContent = '复制'; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
+      } else {
+        fallback(text, done);
+      }
+    });
+  });
+  function fallback(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+</script>
+</body>
+</html>
